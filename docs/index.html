@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arduino Lab Projeleri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lab bench, calm and exact; a study tool for an exam
+   IDEA: the lab manual's page beside a live breadboard
+   PICTURE: an Uno + breadboard drawing of each project that actually runs (LEDs, buzzer, servo react)
+   COLOUR and TYPE: Arduino teal field, white bench, orange accent; IBM Plex Sans + JetBrains Mono
+   LAYOUT: teal header with project tabs; simulator left (sticky), manual + code right; stacks under 1000px */
+:root{color-scheme:light dark;--bg:light-dark(#f5f8f8,#0e1617);--ink:light-dark(#10201f,#e4eded);--mute:light-dark(#4d605f,#9fb2b2);--teal:light-dark(#00838a,#36bfc4);--tealf:light-dark(#00797f,#0b4a4d);--acc:light-dark(#d8650a,#ff9a45);--card:light-dark(#fff,#162122);--line:light-dark(#d6e1e1,#2a393a);--bb:light-dark(#efece2,#252d2e);--code:light-dark(#0f1b1c,#0a1112)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--tealf);color:#fff}
+header .in{max-width:1320px;margin:0 auto}
+header h1{font-size:clamp(28px,4vw,44px);font-weight:700}
+header p{margin:8px 0 18px;max-width:68ch;color:#d6f1f2}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs a{flex:none;display:flex;flex-direction:column;justify-content:center;min-height:52px;padding:6px 14px;border-radius:10px;background:rgba(255,255,255,.1);color:#fff;text-decoration:none;font-weight:600;font-size:15px;line-height:1.2;border:1px solid rgba(255,255,255,.18)}
+.tabs a small{font-weight:400;font-size:13px;color:#cdeeee}
+.tabs a[aria-current=page]{background:#fff;color:#00585c}
+.tabs a[aria-current=page] small{color:#3d6e70}
+</style>
+<header class="band"><div class="in">
+<h1>Arduino Lab: 8 proje, çalışan devre ve kod</h1>
+<p>CEN3005 kılavuzundaki her projenin bağlantı şeması, tam kodu, kontrol adımları ve “Try this” çözümleri. Soldaki devre canlı: potansiyometreyi/ışığı kaydır, butona bas, çıkışların nasıl tepki verdiğini gör.</p>
+<nav class="tabs" id="tabs" aria-label="Projeler"></nav>
+</div></header>
+
+<style>
+.main{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+.sim{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+@media(min-width:1001px){.sim{position:sticky;top:14px}}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+.sim svg{display:block;width:100%;height:auto;border-radius:10px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:12px}
+.ctl label{flex:1 1 240px;font-size:14px;color:var(--mute)}
+.ctl label b{color:var(--ink);font-family:"JetBrains Mono",monospace;font-weight:600}
+input[type=range]{width:100%;height:44px;accent-color:var(--teal)}
+.scale{display:flex;justify-content:space-between;font-size:13px;margin-top:-8px}
+.press{min-height:48px;padding:0 22px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.press:active,.press.down{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.small{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:14px}
+.chk{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute);min-height:44px}
+.vw{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.vw button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:14px;font-weight:600}.vw button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.note{margin-top:10px;font-weight:600;font-size:15px;min-height:1.5em}
+.mon{margin-top:10px;background:var(--code);color:#9fe7c4;border-radius:10px;padding:10px 12px;font:13px/1.5 "JetBrains Mono",monospace;height:132px;overflow:auto;white-space:pre-wrap}
+.mon .h{color:#7c9a9a}
+</style>
+<main class="band"><div class="main">
+<section class="sim" aria-label="Devre simülasyonu">
+<div id="fig"></div>
+<div class="ctl">
+<label for="an"><span id="anName">A0</span>: <b id="anVal">512</b>
+<input type="range" id="an" min="0" max="1023" value="512">
+<div class="scale"><span id="lo">0</span><span id="hi">1023</span></div></label>
+<button class="press" id="btn" type="button">Butona bas (D2)</button>
+</div>
+<div class="ctl">
+<button class="small" id="reset" type="button">Baştan başlat</button>
+<label class="chk" style="flex:none"><input type="checkbox" id="snd"> Buzzer sesini çal</label>
+</div>
+<div class="note" id="note"></div>
+<div class="mon" id="mon" aria-live="polite" aria-label="Serial Monitor"></div>
+</section>
+
+<style>
+.doc h2{font-size:clamp(28px,3vw,36px)}
+.doc .goal{font-size:17px;margin:10px 0 0}
+.doc h3{font-size:19px;margin:28px 0 10px}
+.doc ul,.doc ol{padding-left:1.3em;margin:0}.doc li{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td:first-child{white-space:nowrap;font-weight:600}
+.cbox{position:relative}
+.cbox pre{margin:0;background:var(--code);color:#d7e4e4;border-radius:12px;padding:16px;font:13.5px/1.6 "JetBrains Mono",monospace;max-height:560px}
+.cbox .cp{position:absolute;top:8px;right:8px;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #3a4c4d;background:#1d2a2b;color:#e4eded;font-size:13px}
+.k{color:#ff9a45}.f{color:#5fd3d8}.n{color:#c7a3ff}.s{color:#a6e3a1}.c{color:#7d9696;font-style:italic}.m{color:#ffd166}
+.steps li{display:flex;gap:10px;align-items:flex-start;list-style:none}
+.steps input{width:20px;height:20px;margin-top:3px;accent-color:var(--teal);flex:none}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+summary{padding:12px 14px;cursor:pointer;font-weight:600;min-height:44px}
+details .cbox{padding:0 10px 10px}details p{margin:0 14px 10px;color:var(--mute);font-size:15px}
+.place{list-style:none;padding:0!important;display:grid;gap:8px}.place button{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);font-size:15px;display:grid;gap:2px;min-height:44px}.place button span{font-family:"JetBrains Mono",monospace;font-size:13.5px;color:var(--mute)}.place button[aria-pressed=true]{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal)}
+.tip{font-size:14px;color:var(--mute);margin-top:8px}
+@media(max-width:600px){td:first-child{white-space:normal}}
+</style>
+<article class="doc" id="doc" aria-live="polite"></article>
+</div></main>
+
+<style>
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+footer .in{max-width:1320px;margin:0 auto}
+</style>
+<footer class="band"><div class="in">Varsayılan pinler: analog giriş A0, buton D2, çıkışlar D5/D6/D7, buzzer D8, servo D9. Butonlar <code>INPUT_PULLUP</code> ile: basılıyken LOW. Her program açılışta Serial Monitor'a (9600 baud) ID satırını yazar; sınavda numarayı ve değerleri kendi kartından gir. Simülasyon davranışı gösterir; gerçek zamanlamalar devrede birkaç ms farklı olabilir.</div></footer>
+
+<script>
+{
+const ID='ID 23091390000';
+const P=[
+{t:'P1',name:'Night Lamp',tr:'Gece lambası',inp:'ldr',def:650,
+goal:'Oda karardığında kendi kendine yanan, butonla tüm sistemi açıp kapatan bir lamba.',
+parts:[{k:'ldr'},{k:'btn'},{k:'led',pin:5,c:'#f2c200',l:'Lamba'},{k:'led',pin:6,c:'#1fb45a',l:'Durum'},{k:'buz',pin:8}],
+beh:['Buton sistemi açar/kapatır (toggle); durum LED\'i sistemin açık olduğunu gösterir.','Sistem açıkken LDR okuması T = 400\'ün altındaysa lamba LED\'i yanar.','Lamba her yandığında buzzer bir kez 100 ms öter.','Sistem kapalıyken ışık ne olursa olsun lamba sönük kalır.'],
+steps:['Açılış: durum ve lamba sönük.','Butona bas: durum LED\'i yanar. LDR\'yi elinle kapat: lamba yanar, bir kısa bip.','LDR\'yi aç: lamba söner. Tekrar kapat: lamba yanar, yine bip.','LDR kapalıyken butona bas: durum ve lamba ikisi de söner.'],
+code:`// P1 Night Lamp
+int ldrPin = A0;
+int buttonPin = 2;
+int lampPin = 5;     // sarı LED
+int statusPin = 6;   // yeşil LED
+int buzzerPin = 8;
+
+int T = 400;         // eşik: altı = karanlık
+int BEEP = 100;      // bip süresi (ms)
+
+int state = 0;       // 0 = sistem kapalı, 1 = açık
+int lampOn = 0;      // lambanın bir önceki durumu
+
+void setup() {
+  pinMode(buttonPin, INPUT_PULLUP);
+  pinMode(lampPin, OUTPUT);
+  pinMode(statusPin, OUTPUT);
+  pinMode(buzzerPin, OUTPUT);
+  Serial.begin(9600);
+  Serial.println("${ID} P1 T=400 BEEP=100");
+}
+
+void loop() {
+  if (digitalRead(buttonPin) == LOW) {   // butona basıldı
+    if (state == 0) {
+      state = 1;
+    } else {
+      state = 0;
+    }
+    delay(300);                          // tek basış = tek sayım
+  }
+  digitalWrite(statusPin, state);
+
+  int light = analogRead(ldrPin);
+  int newLamp = 0;
+  if (state == 1 && light < T) {
+    newLamp = 1;
+  }
+
+  if (newLamp == 1 && lampOn == 0) {     // lamba ŞİMDİ yandı
+    digitalWrite(lampPin, HIGH);
+    digitalWrite(buzzerPin, HIGH);
+    delay(BEEP);
+    digitalWrite(buzzerPin, LOW);
+  }
+  lampOn = newLamp;
+  digitalWrite(lampPin, lampOn);
+}`,
+tries:[{q:'Lamba karanlıkta değil, aydınlıkta yansın.',p:'Tek karşılaştırmayı çevirmek yeter.',c:`if (state == 1 && light > T) {   // < yerine >
+  newLamp = 1;
+}`},
+{q:'LDR okumasını her 500 ms\'de Serial Monitor\'a yaz, odana göre eşik seç.',p:'delay kullanma, millis() ile zamanla; yoksa buton gecikir.',c:`unsigned long lastPrint = 0;      // global
+
+// loop() içinde, light okunduktan sonra:
+if (millis() - lastPrint >= 500) {
+  lastPrint = millis();
+  Serial.print("LDR: ");
+  Serial.println(light);
+}`}]},
+
+{t:'P2',name:'Level Bar',tr:'Seviye çubuğu',inp:'pot',def:600,
+goal:'Potansiyometrenin konumunu üç LED\'lik bir çubukta göster, butonla çubuğu dondur.',
+parts:[{k:'pot'},{k:'btn'},{k:'led',pin:5,c:'#1fb45a',l:'LED 1'},{k:'led',pin:6,c:'#f2c200',l:'LED 2'},{k:'led',pin:7,c:'#e5322d',l:'LED 3'}],
+beh:['Potansiyometreyi oku (0-1023). 250 üstü LED 1, 500 üstü LED 2, 750 üstü LED 3 yanar; 0-3 LED.','Buton çubuğu mevcut seviyede dondurur (hold). Tekrar basınca çubuk yine potu takip eder.'],
+steps:['Potu tamamen sola çevir: tüm LED\'ler sönük.','Yavaşça sağa çevir: sırayla LED 1, LED 2, LED 3 yanar.','İki LED yanarken butona bas ve potu çevir: çubuk değişmez.','Tekrar bas: çubuk potu takip eder.'],
+code:`// P2 Level Bar
+int potPin = A0;
+int buttonPin = 2;
+int led1 = 5;
+int led2 = 6;
+int led3 = 7;
+
+int state = 0;    // 0 = takip et, 1 = dondur (hold)
+int level = 0;    // kaç LED yanacak (0-3)
+
+void setup() {
+  pinMode(buttonPin, INPUT_PULLUP);
+  pinMode(led1, OUTPUT);
+  pinMode(led2, OUTPUT);
+  pinMode(led3, OUTPUT);
+  Serial.begin(9600);
+  Serial.println("${ID} P2 L1=250 L2=500 L3=750");
+}
+
+void loop() {
+  if (digitalRead(buttonPin) == LOW) {
+    if (state == 0) {
+      state = 1;
+    } else {
+      state = 0;
+    }
+    delay(300);
+  }
+
+  if (state == 0) {               // donmuş değilse yeni seviye hesapla
+    int value = analogRead(potPin);
+    level = 0;
+    if (value > 250) level = 1;
+    if (value > 500) level = 2;
+    if (value > 750) level = 3;
+  }
+
+  digitalWrite(led1, level >= 1);
+  digitalWrite(led2, level >= 2);
+  digitalWrite(led3, level >= 3);
+}`,
+tries:[{q:'Çubuk yerine sadece en yüksek LED yansın ("dot" gösterge).',p:'>= yerine == kullan.',c:`digitalWrite(led1, level == 1);
+digitalWrite(led2, level == 2);
+digitalWrite(led3, level == 3);`},
+{q:'Dördüncü LED ekle, aralığı dört eşit adıma böl.',p:'Yeni LED için boş bir pin seç (örnek D4). map ile 0-4 arası seviye çıkar.',c:`int led4 = 4;                 // + setup'ta pinMode(led4, OUTPUT);
+
+// loop() içinde:
+level = map(value, 0, 1024, 0, 5);   // 0,1,2,3,4 eşit parçalar
+digitalWrite(led1, level >= 1);
+digitalWrite(led2, level >= 2);
+digitalWrite(led3, level >= 3);
+digitalWrite(led4, level >= 4);`}]},
+
+{t:'P3',name:'Pedestrian Crossing',tr:'Yaya geçidi',inp:'pot',def:512,
+goal:'Yaya butona bastığında karşıya geçmesine izin veren trafik ışığı.',
+parts:[{k:'pot'},{k:'btn'},{k:'led',pin:5,c:'#e5322d',l:'Kırmızı'},{k:'led',pin:6,c:'#f2c200',l:'Sarı'},{k:'led',pin:7,c:'#1fb45a',l:'Yeşil'}],
+beh:['Beklemede yeşil yanar.','Butona basılınca: yeşil söner, sarı 2 s yanar, sonra kırmızı “kırmızı süresi” kadar, sonra yine yeşil.','Kırmızı süresi potla 2 s ile 6 s arasında ayarlanır (map). Seçilen süre Serial Monitor\'a yazılır.'],
+steps:['Açılış: sadece yeşil yanıyor.','Butona bas: ~2 s sarı, sonra kırmızı, sonra yeşil.','Potu tamamen sola çevir ve bas: kırmızı ~2 s (Serial Monitor\'a bak).','Tamamen sağa çevir ve bas: kırmızı ~6 s.'],
+code:`// P3 Pedestrian Crossing
+int potPin = A0;
+int buttonPin = 2;
+int redPin = 5;
+int yellowPin = 6;
+int greenPin = 7;
+
+int YELLOW = 2000;          // sarı süresi (ms)
+
+void setup() {
+  pinMode(buttonPin, INPUT_PULLUP);
+  pinMode(redPin, OUTPUT);
+  pinMode(yellowPin, OUTPUT);
+  pinMode(greenPin, OUTPUT);
+  Serial.begin(9600);
+  Serial.println("${ID} P3 YELLOW=2000 RED=2000-6000");
+  digitalWrite(greenPin, HIGH);        // beklemede yeşil
+}
+
+void loop() {
+  if (digitalRead(buttonPin) == LOW) {
+    int value = analogRead(potPin);
+    int redTime = map(value, 0, 1023, 2000, 6000);
+    Serial.print("Red time: ");
+    Serial.println(redTime);
+
+    digitalWrite(greenPin, LOW);
+    digitalWrite(yellowPin, HIGH);
+    delay(YELLOW);
+    digitalWrite(yellowPin, LOW);
+
+    digitalWrite(redPin, HIGH);
+    delay(redTime);
+    digitalWrite(redPin, LOW);
+
+    digitalWrite(greenPin, HIGH);
+  }
+}`,
+tries:[{q:'Kırmızının son saniyesinde sarı yanıp sönsün.',p:'Kırmızı bekleme süresini ikiye böl: önce redTime - 1000, sonra 1 s boyunca sarıyı blink et.',c:`digitalWrite(redPin, HIGH);
+delay(redTime - 1000);
+for (int i = 0; i < 2; i++) {       // 2 × 500 ms = 1 s
+  digitalWrite(yellowPin, HIGH);
+  delay(250);
+  digitalWrite(yellowPin, LOW);
+  delay(250);
+}
+digitalWrite(redPin, LOW);`},
+{q:'Işık tekrar yeşile döndükten sonra 5 s boyunca butonu yok say.',p:'Yeşile dönüş anını millis() ile sakla, koşula ekle.',c:`unsigned long readyAt = 0;         // global
+
+// loop() başı:
+if (digitalRead(buttonPin) == LOW && millis() >= readyAt) {
+  // ... aynı sarı / kırmızı dizisi ...
+  digitalWrite(greenPin, HIGH);
+  readyAt = millis() + 5000;      // 5 s kilit
+}`}]},
+
+{t:'P4',name:'Box Alarm',tr:'Kutu alarmı',inp:'ldr',def:250,
+goal:'Karanlık bir kutunun kapağı açılıp sensöre ışık geldiğinde çalan alarm.',
+parts:[{k:'ldr'},{k:'btn'},{k:'led',pin:5,c:'#1fb45a',l:'Kurulu'},{k:'led',pin:6,c:'#e5322d',l:'Alarm'},{k:'buz',pin:8}],
+beh:['Buton alarmı kurar/kapatır. “Kurulu” LED\'i durumu gösterir.','Kuruluyken LDR okuması T = 600\'ün üstündeyse alarm LED\'i yanıp söner (200 ms açık, 200 ms kapalı) ve buzzer öter.'],
+steps:['Açılış: hepsi sönük. LDR\'ye ışık tut: bir şey olmaz (kurulu değil).','Butona bas: kurulu LED\'i yanar. LDR\'yi kapat: alarm yok.','LDR\'yi aç / ışık tut: alarm LED\'i yanıp söner, buzzer öter.','Alarm sırasında butonu bir an basılı tut: her şey durur, kurulu LED\'i söner.'],
+code:`// P4 Box Alarm
+int ldrPin = A0;
+int buttonPin = 2;
+int armedPin = 5;    // yeşil
+int alarmPin = 6;    // kırmızı
+int buzzerPin = 8;
+
+int T = 600;         // üstü = kapak açık (ışık var)
+int BLINK = 200;
+
+int state = 0;       // 0 = kapalı, 1 = kurulu
+
+void setup() {
+  pinMode(buttonPin, INPUT_PULLUP);
+  pinMode(armedPin, OUTPUT);
+  pinMode(alarmPin, OUTPUT);
+  pinMode(buzzerPin, OUTPUT);
+  Serial.begin(9600);
+  Serial.println("${ID} P4 T=600 BLINK=200");
+}
+
+void loop() {
+  if (digitalRead(buttonPin) == LOW) {
+    if (state == 0) {
+      state = 1;
+    } else {
+      state = 0;
+    }
+    delay(300);
+  }
+  digitalWrite(armedPin, state);
+
+  int light = analogRead(ldrPin);
+  if (state == 1 && light > T) {      // alarm!
+    digitalWrite(buzzerPin, HIGH);
+    digitalWrite(alarmPin, HIGH);
+    delay(BLINK);
+    digitalWrite(alarmPin, LOW);
+    delay(BLINK);
+  } else {
+    digitalWrite(alarmPin, LOW);
+    digitalWrite(buzzerPin, LOW);
+  }
+}`,
+tries:[{q:'Işık gitse de alarm butona basılana kadar sürsün (mandallı alarm).',p:'Alarmı ayrı bir değişkende tut; sadece buton (state = 0) sıfırlasın.',c:`int alarm = 0;                     // global
+
+// loop() içinde:
+if (state == 1 && light > T) alarm = 1;   // bir kez tetiklenince kalır
+if (state == 0) alarm = 0;                // butonla kapat
+
+if (alarm == 1) {
+  digitalWrite(buzzerPin, HIGH);
+  digitalWrite(alarmPin, HIGH);
+  delay(BLINK);
+  digitalWrite(alarmPin, LOW);
+  delay(BLINK);
+} else {
+  digitalWrite(alarmPin, LOW);
+  digitalWrite(buzzerPin, LOW);
+}`},
+{q:'Işık arttıkça yanıp sönme hızlansın.',p:'Bekleme süresini sabit yerine map ile ışıktan hesapla.',c:`int t = map(light, T, 1023, 300, 50);   // parlak = kısa süre
+digitalWrite(alarmPin, HIGH);
+delay(t);
+digitalWrite(alarmPin, LOW);
+delay(t);`}]},
+
+{t:'P5',name:'Target Counter',tr:'Hedef sayacı',inp:'pot',def:1023,
+goal:'Buton basışlarını üç LED\'de ikilik sayı olarak say; potla seçilen hedefe ulaşınca haber ver.',
+parts:[{k:'pot'},{k:'btn'},{k:'led',pin:5,c:'#e5322d',l:'Bit 0'},{k:'led',pin:6,c:'#e5322d',l:'Bit 1'},{k:'led',pin:7,c:'#e5322d',l:'Bit 2'}],
+beh:['Her basış sayacı 1 artırır. Sayaç ikilik gösterilir: bit 0 D5, bit 1 D6, bit 2 D7.','Pot 1-7 arası hedef seçer. Her basışta sayaç ve hedef Serial Monitor\'a yazılır.','Sayaç hedefe ulaşınca üç LED 3 kez yanıp söner ve sayaç 0\'a döner.'],
+steps:['Açılış: tüm LED\'ler sönük.','Hedefi 7 yap (pot tamamen sağda). 5 kez bas: 101 (D7 ve D5 yanık).','İki kez daha bas: LED\'ler 3 kez yanıp söner ve söner.','Hedefi 2 yap (Serial Monitor\'dan kontrol et), iki kez bas: blink ve sıfırlama.'],
+code:`// P5 Target Counter
+int potPin = A0;
+int buttonPin = 2;
+int bit0 = 5;
+int bit1 = 6;
+int bit2 = 7;
+
+int count = 0;
+
+void setup() {
+  pinMode(buttonPin, INPUT_PULLUP);
+  pinMode(bit0, OUTPUT);
+  pinMode(bit1, OUTPUT);
+  pinMode(bit2, OUTPUT);
+  Serial.begin(9600);
+  Serial.println("${ID} P5 TARGET=1-7 BLINKS=3");
+}
+
+void showCount() {
+  digitalWrite(bit0, count & 1);          // en sağ bit
+  digitalWrite(bit1, (count >> 1) & 1);
+  digitalWrite(bit2, (count >> 2) & 1);
+}
+
+void setAll(int v) {
+  digitalWrite(bit0, v);
+  digitalWrite(bit1, v);
+  digitalWrite(bit2, v);
+}
+
+void loop() {
+  int target = map(analogRead(potPin), 0, 1024, 1, 8);  // 1..7 eşit aralık
+
+  if (digitalRead(buttonPin) == LOW) {
+    count = count + 1;
+    Serial.print("Count: ");
+    Serial.print(count);
+    Serial.print(" Target: ");
+    Serial.println(target);
+    showCount();
+    delay(300);
+
+    if (count >= target) {               // hedefe ulaşıldı
+      for (int i = 0; i < 3; i++) {
+        setAll(HIGH);
+        delay(200);
+        setAll(LOW);
+        delay(200);
+      }
+      count = 0;
+      showCount();
+    }
+  }
+}`,
+tries:[{q:'Uzun basış (1 s\'den fazla) sayacı 0\'a sıfırlasın.',p:'Basış anını kaydet, buton bırakılana kadar bekle, süreyi ölç.',c:`if (digitalRead(buttonPin) == LOW) {
+  unsigned long t0 = millis();
+  while (digitalRead(buttonPin) == LOW) { }   // bırakılmasını bekle
+  delay(50);                                  // kontak sıçraması
+  if (millis() - t0 > 1000) {
+    count = 0;                                // uzun basış
+    showCount();
+  } else {
+    count = count + 1;                        // kısa basış: normal sayım
+    // ... yazdırma, showCount, hedef kontrolü ...
+  }
+}`},
+{q:'Yukarı değil, hedeften 0\'a geri say.',p:'Sayacı hedefle başlat, her basışta azalt, 0\'da blink ve tekrar hedefe dön.',c:`int count = -1;                 // -1 = henüz başlamadı
+
+// loop() içinde:
+if (count < 0) count = target;
+if (digitalRead(buttonPin) == LOW) {
+  count = count - 1;
+  showCount();
+  delay(300);
+  if (count == 0) {
+    // ... 3 kez blink ...
+    count = target;
+    showCount();
+  }
+}`}]},
+
+{t:'P6',name:'Parking Barrier',tr:'Otopark bariyeri',inp:'pot',def:300,
+goal:'Servo ile bariyer: buton açar, potla ayarlanan süre sonra kendi kendine kapanır.',
+parts:[{k:'pot'},{k:'btn'},{k:'led',pin:5,c:'#1fb45a',l:'Yeşil'},{k:'led',pin:6,c:'#e5322d',l:'Kırmızı'},{k:'servo',pin:9}],
+beh:['Beklemede bariyer kapalı (servo 0°) ve kırmızı yanar.','Butona basılınca bariyer açılır (servo 90°), kırmızı söner, yeşil yanar.','Açık kalma süresi bitince bariyer kapanır, kırmızı yine yanar. Süre potla 2-8 s; Serial Monitor\'a yazılır.'],
+steps:['Açılış: servo 0°, kırmızı yanık.','Butona bas: servo 90°\'ye döner, yeşil yanar.','Pot tamamen solda: bariyer ~2 s sonra kapanır.','Pot tamamen sağda: bariyer ~8 s sonra kapanır.'],
+code:`// P6 Parking Barrier
+#include <Servo.h>
+
+int potPin = A0;
+int buttonPin = 2;
+int greenPin = 5;
+int redPin = 6;
+int servoPin = 9;
+
+Servo barrier;
+
+void setup() {
+  pinMode(buttonPin, INPUT_PULLUP);
+  pinMode(greenPin, OUTPUT);
+  pinMode(redPin, OUTPUT);
+  barrier.attach(servoPin);
+  Serial.begin(9600);
+  Serial.println("${ID} P6 OPEN=90 TIME=2000-8000");
+  barrier.write(0);                 // kapalı
+  digitalWrite(redPin, HIGH);
+}
+
+void loop() {
+  if (digitalRead(buttonPin) == LOW) {
+    int openTime = map(analogRead(potPin), 0, 1023, 2000, 8000);
+    Serial.print("Open time: ");
+    Serial.println(openTime);
+
+    barrier.write(90);              // aç
+    digitalWrite(redPin, LOW);
+    digitalWrite(greenPin, HIGH);
+
+    delay(openTime);
+
+    barrier.write(0);               // kapat
+    digitalWrite(greenPin, LOW);
+    digitalWrite(redPin, HIGH);
+  }
+}`,
+tries:[{q:'Servo zıplamasın, yavaş dönsün (her 15 ms\'de 1°).',p:'write(90) ve write(0) yerine for döngüsü.',c:`for (int a = 0; a <= 90; a++) {   // aç
+  barrier.write(a);
+  delay(15);
+}
+// ...
+for (int a = 90; a >= 0; a--) {   // kapat
+  barrier.write(a);
+  delay(15);
+}`},
+{q:'Arabaları (basışları) say, toplamı yazdır.',p:'Global bir sayaç, her açılışta artır.',c:`int cars = 0;                     // global
+
+// butona basılınca:
+cars = cars + 1;
+Serial.print("Cars: ");
+Serial.println(cars);`}]},
+
+{t:'P7',name:'Metronome',tr:'Metronom',inp:'pot',def:300,
+goal:'Temposu potla ayarlanan, her 4. vuruşu vurgulayan metronom.',
+parts:[{k:'pot'},{k:'btn'},{k:'led',pin:5,c:'#1fb45a',l:'Vuruş'},{k:'led',pin:6,c:'#e5322d',l:'Vurgu'},{k:'buz',pin:8}],
+beh:['Buton metronomu başlatır/durdurur.','Pot tempoyu 60-180 BPM arasında ayarlar (her vuruş 60000 / BPM ms).','Her vuruşta vuruş LED\'i ve buzzer 50 ms yanar. Her 4. vuruşta vurgu LED\'i de yanar.'],
+steps:['Açılış: hiçbir şey olmaz.','Butona bas: vuruşlar başlar; her 4. vuruşta vurgu LED\'i de yanar.','Potu çevir: tempo saniyede ~1 vuruştan ~3 vuruşa değişir.','Butona bas: vuruşlar durur.'],
+code:`// P7 Metronome
+int potPin = A0;
+int buttonPin = 2;
+int beatPin = 5;      // yeşil
+int accentPin = 6;    // kırmızı
+int buzzerPin = 8;
+
+int FLASH = 50;       // LED + buzzer süresi (ms)
+int ACCENT = 4;       // her kaçıncı vuruş vurgulu
+
+int state = 0;        // 0 = durdu, 1 = çalışıyor
+int beat = 0;
+unsigned long lastBeat = 0;
+
+void setup() {
+  pinMode(buttonPin, INPUT_PULLUP);
+  pinMode(beatPin, OUTPUT);
+  pinMode(accentPin, OUTPUT);
+  pinMode(buzzerPin, OUTPUT);
+  Serial.begin(9600);
+  Serial.println("${ID} P7 BPM=60-180 ACCENT=4");
+}
+
+void loop() {
+  if (digitalRead(buttonPin) == LOW) {
+    if (state == 0) {
+      state = 1;
+      beat = 0;
+    } else {
+      state = 0;
+    }
+    delay(300);
+  }
+
+  if (state == 1) {
+    int bpm = map(analogRead(potPin), 0, 1023, 60, 180);
+    unsigned long interval = 60000UL / bpm;
+
+    if (millis() - lastBeat >= interval) {   // vuruş zamanı
+      lastBeat = millis();
+      beat = beat + 1;
+      digitalWrite(beatPin, HIGH);
+      digitalWrite(buzzerPin, HIGH);
+      if (beat % ACCENT == 0) {
+        digitalWrite(accentPin, HIGH);
+      }
+      delay(FLASH);
+      digitalWrite(beatPin, LOW);
+      digitalWrite(buzzerPin, LOW);
+      digitalWrite(accentPin, LOW);
+    }
+  }
+}`,
+tries:[{q:'BPM değiştiğinde Serial Monitor\'a yazdır.',p:'Son yazılan BPM\'i sakla; pot gürültüsü için 1\'den büyük farkta yaz.',c:`int lastBpm = 0;                  // global
+
+// bpm hesaplandıktan sonra:
+if (abs(bpm - lastBpm) > 1) {
+  Serial.print("BPM: ");
+  Serial.println(bpm);
+  lastBpm = bpm;
+}`},
+{q:'Vurgu her 4. değil her 3. vuruşta olsun.',p:'Tek sabit değişir.',c:`int ACCENT = 3;`}]},
+
+{t:'P8',name:'Light Meter Needle',tr:'Işık ölçer ibresi',inp:'ldr',def:500,
+goal:'Işık seviyesini servo ibresiyle göster; butonla okumayı dondur, parlak ışıkta uyarı LED\'i yak.',
+parts:[{k:'ldr'},{k:'btn'},{k:'led',pin:5,c:'#f2c200',l:'Hold'},{k:'led',pin:6,c:'#e5322d',l:'Uyarı'},{k:'servo',pin:9}],
+beh:['Servo açısı LDR okumasını izler: 0 → 0°, 1023 → 180° (map).','Buton ibreyi dondurur (hold); tekrar basınca bırakır. Hold LED\'i durumu gösterir.','LDR okuması T = 700\'ün üstündeyken uyarı LED\'i yanar, hold sırasında da.'],
+steps:['LDR\'yi kapat: ibre 0°\'ye doğru gider.','Işık tut: ibre 180°\'ye doğru gider, uyarı LED\'i yanar.','Butona bas ve ışığı değiştir: ibre sabit, hold LED\'i yanık.','Tekrar bas: ibre yine ışığı izler.'],
+code:`// P8 Light Meter Needle
+#include <Servo.h>
+
+int ldrPin = A0;
+int buttonPin = 2;
+int holdPin = 5;      // sarı
+int warnPin = 6;      // kırmızı
+int servoPin = 9;
+
+int T = 700;          // uyarı eşiği
+
+Servo needle;
+int state = 0;        // 0 = izle, 1 = dondur (hold)
+
+void setup() {
+  pinMode(buttonPin, INPUT_PULLUP);
+  pinMode(holdPin, OUTPUT);
+  pinMode(warnPin, OUTPUT);
+  needle.attach(servoPin);
+  Serial.begin(9600);
+  Serial.println("${ID} P8 T=700");
+}
+
+void loop() {
+  if (digitalRead(buttonPin) == LOW) {
+    if (state == 0) {
+      state = 1;
+    } else {
+      state = 0;
+    }
+    delay(300);
+  }
+  digitalWrite(holdPin, state);
+
+  int light = analogRead(ldrPin);
+  if (state == 0) {
+    int angle = map(light, 0, 1023, 0, 180);
+    needle.write(angle);
+  }
+
+  digitalWrite(warnPin, light > T);   // hold'da da çalışır
+  delay(15);                          // servoya zaman tanı
+}`,
+tries:[{q:'Son 8 okumanın ortalamasını alarak ibreyi yumuşat.',p:'Dairesel dizi + toplam.',c:`int readings[8];                  // global, başta 0
+int idx = 0;
+long total = 0;
+
+// loop() içinde:
+total = total - readings[idx];
+readings[idx] = analogRead(ldrPin);
+total = total + readings[idx];
+idx = (idx + 1) % 8;
+int light = total / 8;            // ortalama`},
+{q:'Ölçeği ters çevir: karanlık 180° versin.',p:'map\'in çıkış aralığını değiştir.',c:`int angle = map(light, 0, 1023, 180, 0);`}]}
+];
+
+/* ---------- simülasyon davranışları ---------- */
+const amap=(x,a,b,c,d)=>Math.trunc((x-a)*(d-c)/(b-a))+c;
+const SIM={
+P1:{init:()=>({on:0,lamp:0,beep:0}),press(s){s.on^=1},tick(s,a,t){const n=s.on&&a<400?1:0;if(n&&!s.lamp)s.beep=t+100;s.lamp=n;return{o:{5:n,6:s.on},buz:t<s.beep,note:`LDR = ${a} · sistem ${s.on?'açık':'kapalı'} · ${a<400?'karanlık (< 400)':'aydınlık'}`}}},
+P2:{init:()=>({hold:0,lv:0}),press(s){s.hold^=1},tick(s,a){if(!s.hold)s.lv=(a>250)+(a>500)+(a>750);return{o:{5:s.lv>=1,6:s.lv>=2,7:s.lv>=3},note:`Pot = ${a} · seviye ${s.lv}${s.hold?' · DONDURULDU':''}`}}},
+P3:{init:()=>({ph:'g',u:0,red:0}),press(s,a,t,log){if(s.ph!=='g')return;s.red=amap(a,0,1023,2000,6000);log(`Red time: ${s.red}`);s.ph='y';s.u=t+2000},
+ tick(s,a,t){if(s.ph==='y'&&t>=s.u){s.ph='r';s.u=t+s.red}else if(s.ph==='r'&&t>=s.u)s.ph='g';const rem=s.ph==='g'?'':` · ${((s.u-t)/1000).toFixed(1)} s kaldı`;return{o:{5:s.ph==='r',6:s.ph==='y',7:s.ph==='g'},note:`Seçili kırmızı süresi: ${amap(a,0,1023,2000,6000)} ms · ${({g:'yeşil',y:'sarı',r:'kırmızı'})[s.ph]}${rem}`}}},
+P4:{init:()=>({arm:0}),press(s){s.arm^=1},tick(s,a,t){const al=s.arm&&a>600;return{o:{5:s.arm,6:al&&Math.floor(t/200)%2===0},buz:!!al,note:`LDR = ${a} · ${s.arm?'kurulu':'kapalı'}${al?' · ALARM!':''}`}}},
+P5:{init:()=>({n:0,bs:0,be:0}),press(s,a,t,log){if(s.be)return;s.n++;const tg=amap(a,0,1024,1,8);log(`Count: ${s.n} Target: ${tg}`);if(s.n>=tg){s.bs=t+300;s.be=s.bs+1200}},
+ tick(s,a,t){if(s.be&&t>=s.be){s.n=0;s.be=0}const tg=amap(a,0,1024,1,8);let o;if(s.be&&t>=s.bs){const on=Math.floor((t-s.bs)/200)%2===0;o={5:on,6:on,7:on}}else o={5:s.n&1,6:s.n>>1&1,7:s.n>>2&1};return{o,note:`Hedef ${tg} · sayaç ${s.n} = ikilik ${(s.n&7).toString(2).padStart(3,'0')}`}}},
+P6:{init:()=>({open:0,u:0}),press(s,a,t,log){if(s.open)return;const ot=amap(a,0,1023,2000,8000);log(`Open time: ${ot}`);s.open=1;s.u=t+ot},
+ tick(s,a,t){if(s.open&&t>=s.u)s.open=0;return{o:{5:s.open,6:!s.open},servo:s.open?90:0,note:`Açık kalma süresi: ${amap(a,0,1023,2000,8000)} ms${s.open?` · kapanmaya ${((s.u-t)/1000).toFixed(1)} s`:' · bariyer kapalı'}`}}},
+P7:{init:()=>({run:0,last:0,beat:0}),press(s,a,t){s.run^=1;if(s.run){s.beat=0;s.last=-1e9}},
+ tick(s,a,t){const bpm=amap(a,0,1023,60,180),iv=60000/bpm;if(s.run&&t-s.last>=iv){s.last=t;s.beat++}const f=s.run&&s.beat>0&&t-s.last<50;return{o:{5:f,6:f&&s.beat%4===0},buz:f,note:`${bpm} BPM · her ${Math.round(iv)} ms${s.run?` · vuruş ${(s.beat-1)%4+1}/4`:' · durdu'}`}}},
+P8:{init:()=>({hold:0,ang:0}),press(s){s.hold^=1},tick(s,a){if(!s.hold)s.ang=amap(a,0,1023,0,180);return{o:{5:s.hold,6:a>700},servo:s.ang,note:`LDR = ${a} · ibre ${s.ang}°${s.hold?' · HOLD':''}${a>700?' · parlak (> 700)':''}`}}}
+};
+
+/* ---------- devre çizimi ---------- */
+const PX={2:216,5:168,6:152,7:136,8:120,9:104};
+const WC=['#e8730c','#2f7fe0','#c2185b','#8e44c9','#0b9c8f'];
+function draw(p){
+  const n=p.parts.length,step=n>4?104:125,x0=n>4?378:400;
+  let wires='',comp='',lane=0,labels='';
+  const lbl=(cx,a,b)=>`<text x="${cx}" y="352" class="tl">${a}</text><text x="${cx}" y="367" class="ts">${b}</text>`;
+  p.parts.forEach((q,i)=>{
+    const cx=x0+i*step;
+    if(q.k==='pot'||q.k==='ldr'){
+      const end=q.k==='pot'?`H${cx}V252`:`H${cx+34}V292H${cx+8}`;
+      wires+=`<path d="M200,352V425${end}" class="w" stroke="#00979d"/>`;
+    }else{
+      const pin=q.k==='btn'?2:q.pin,y=24+lane*14,col=q.k==='servo'?'#f08c1a':WC[lane];lane++;
+      wires+=`<path d="M${PX[pin]},122V${y}H${cx}V${q.k==='servo'?198:172}" class="w" stroke="${col}"/>`;
+    }
+    if(q.k==='led'){
+      comp+=`<line x1="${cx}" y1="172" x2="${cx}" y2="218" class="lg"/><rect x="${cx-5}" y="180" width="10" height="26" rx="3" fill="#d9c39a" stroke="#8c7655"/><rect x="${cx-5}" y="186" width="10" height="3" fill="#c0392b"/><rect x="${cx-5}" y="192" width="10" height="3" fill="#c0392b"/><rect x="${cx-5}" y="198" width="10" height="3" fill="#6b4226"/>
+      <line x1="${cx}" y1="246" x2="${cx}" y2="396" class="lg"/>
+      <circle data-g="${q.pin}" cx="${cx}" cy="232" r="26" fill="${q.c}" opacity="0" filter="url(#bl)"/>
+      <path data-l="${q.pin}" d="M${cx-14},246V230a14,14 0 0 1 28,0V246Z" fill="${q.c}" stroke="rgba(0,0,0,.35)" opacity=".28"/><rect x="${cx-17}" y="244" width="34" height="5" rx="2" fill="${q.c}" opacity=".6"/>`;
+      labels+=lbl(cx,'D'+q.pin,q.l);
+    }else if(q.k==='btn'){
+      comp+=`<line x1="${cx}" y1="172" x2="${cx}" y2="212" class="lg"/><line x1="${cx}" y1="248" x2="${cx}" y2="396" class="lg"/>
+      <g data-btn class="sb"><rect x="${cx-19}" y="211" width="38" height="38" rx="5" fill="#2b3132"/><circle data-cap cx="${cx}" cy="230" r="12" fill="#e8730c"/></g>`;
+      labels+=lbl(cx,'D2','Buton');
+    }else if(q.k==='buz'){
+      comp+=`<line x1="${cx}" y1="172" x2="${cx}" y2="214" class="lg"/><line x1="${cx+10}" y1="250" x2="${cx+10}" y2="396" class="lg"/>
+      <circle cx="${cx}" cy="234" r="22" fill="#1d2122"/><circle cx="${cx}" cy="234" r="5" fill="#3a4142"/><text x="${cx-14}" y="222" class="pl">+</text>
+      <g data-waves opacity="0" stroke="#e8730c" stroke-width="3" fill="none"><path d="M${cx+28},220a20,20 0 0 1 0,28"/><path d="M${cx+36},212a32,32 0 0 1 0,44"/><path d="M${cx-28},220a20,20 0 0 0 0,28"/></g>`;
+      labels+=lbl(cx,'D8','Buzzer');
+    }else if(q.k==='servo'){
+      comp+=`<line x1="${cx-14}" y1="240" x2="${cx-14}" y2="380" stroke="#d33" stroke-width="2.5"/><line x1="${cx+14}" y1="240" x2="${cx+14}" y2="396" stroke="#7a4a2a" stroke-width="2.5"/>
+      <rect x="${cx-34}" y="198" width="68" height="42" rx="5" fill="#2f63c4"/><text x="${cx}" y="233" class="sv">SG90</text>
+      <path d="M${cx},146 m-46,0 a46,46 0 0 1 92,0" fill="none" class="arc"/><text x="${cx-52}" y="160" class="ts">0°</text><text x="${cx+52}" y="160" class="ts">180°</text>
+      <g data-arm style="transform-origin:${cx}px 146px;transition:transform .35s"><rect x="${cx-46}" y="142" width="46" height="8" rx="4" fill="#f4f4f4" stroke="#999"/></g><circle cx="${cx}" cy="146" r="7" fill="#f4f4f4" stroke="#999"/><line x1="${cx}" y1="153" x2="${cx}" y2="198" stroke="#f4f4f4" stroke-width="6"/>`;
+      labels+=lbl(cx,'D9','Servo');
+    }else if(q.k==='pot'){
+      comp+=`<line x1="${cx-15}" y1="250" x2="${cx-15}" y2="380" class="lg"/><line x1="${cx+15}" y1="250" x2="${cx+15}" y2="396" class="lg"/>
+      <rect x="${cx-24}" y="204" width="48" height="46" rx="6" fill="#2f63c4"/><g data-knob style="transform-origin:${cx}px 227px"><circle cx="${cx}" cy="227" r="14" fill="#e9eef0"/><rect x="${cx-2}" y="214" width="4" height="12" fill="#2f63c4"/></g>`;
+      labels+=lbl(cx,'A0','Pot 10k');
+    }else if(q.k==='ldr'){
+      comp+=`<circle data-sun cx="${cx}" cy="208" r="38" fill="#ffd94a" filter="url(#bl)" opacity=".3"/>
+      <line x1="${cx-8}" y1="222" x2="${cx-8}" y2="380" class="lg"/><line x1="${cx+8}" y1="222" x2="${cx+8}" y2="300" class="lg"/>
+      <circle cx="${cx}" cy="208" r="16" fill="#d8a96f" stroke="#8a5a2b"/><path d="M${cx-9},200h18v5h-18v5h18v5h-18" fill="none" stroke="#9b2d1f" stroke-width="2"/>
+      <circle cx="${cx+8}" cy="292" r="4" fill="#00979d"/><rect x="${cx+3}" y="300" width="10" height="28" rx="3" fill="#d9c39a" stroke="#8c7655"/><rect x="${cx+3}" y="306" width="10" height="3" fill="#6b4226"/><rect x="${cx+3}" y="313" width="10" height="3" fill="#111"/><line x1="${cx+8}" y1="328" x2="${cx+8}" y2="396" class="lg"/>`;
+      labels+=`<text x="${cx-18}" y="352" class="tl">A0</text><text x="${cx-18}" y="367" class="ts">LDR</text><text x="${cx+40}" y="318" class="ts">10k</text>`;
+    }
+  });
+  const pins=[13,12,11,10,9,8,7,6,5,4,3,2,1,0].map(k=>{const x=40+(13-k)*16,u=PX[k]!==undefined&&p.parts.some(q=>q.pin===k||(k===2&&q.k==='btn'));return `<rect x="${x-5}" y="117" width="10" height="10" fill="${u?'#ffd166':'#0d2c2d'}"/>${u?`<text x="${x}" y="142" class="bp">${k}</text>`:''}`}).join('');
+  return `<svg viewBox="0 0 920 470" role="img" aria-label="${p.t} devre şeması">
+  <defs><filter id="bl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter></defs>
+  <style>.w{fill:none;stroke-width:3.2;stroke-linejoin:round}.lg{stroke:#9aa5a6;stroke-width:2.2}.tl{font:600 13px "IBM Plex Sans",sans-serif;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--bb);stroke-width:4}.ts{font:12px "IBM Plex Sans",sans-serif;fill:var(--mute);text-anchor:middle;paint-order:stroke;stroke:var(--bb);stroke-width:4}.bp{font:600 10px "JetBrains Mono",monospace;fill:#fff;text-anchor:middle}.pl{font:700 14px sans-serif;fill:#fff}.sv{font:600 12px "IBM Plex Sans",sans-serif;fill:#fff;text-anchor:middle}.arc{stroke:var(--mute);stroke-dasharray:3 4}.sb{cursor:pointer}</style>
+  <rect width="920" height="470" fill="var(--bg)"/>
+  <rect x="304" y="78" width="604" height="334" rx="12" fill="var(--bb)" stroke="var(--line)"/>
+  <line x1="322" y1="380" x2="896" y2="380" stroke="#d33" stroke-width="3"/><line x1="316" y1="396" x2="896" y2="396" stroke="#2a6fd6" stroke-width="3"/>
+  <text x="896" y="374" class="ts" style="text-anchor:end">+5V ray</text><text x="896" y="410" class="ts" style="text-anchor:end">GND ray</text>
+  <rect x="20" y="108" width="250" height="256" rx="12" fill="#00838a"/><rect x="2" y="168" width="36" height="44" rx="3" fill="#b8c2c4"/><rect x="6" y="268" width="30" height="40" rx="4" fill="#222"/>
+  <rect x="120" y="230" width="120" height="34" rx="3" fill="#1b1f20"/><text x="150" y="196" style="font:700 22px 'IBM Plex Sans',sans-serif;fill:#fff">UNO</text><text x="150" y="214" style="font:11px 'IBM Plex Sans',sans-serif;fill:#bfe9ea">ARDUINO</text>
+  <text x="128" y="160" style="font:10px 'IBM Plex Sans',sans-serif;fill:#bfe9ea">DIGITAL (PWM~)</text>${pins}
+  <rect x="105" y="347" width="10" height="10" fill="#ffd166"/><rect x="135" y="347" width="10" height="10" fill="#ffd166"/><rect x="195" y="347" width="10" height="10" fill="#ffd166"/>
+  <text x="110" y="340" class="bp">5V</text><text x="140" y="340" class="bp">GND</text><text x="200" y="340" class="bp">A0</text>
+  <path d="M110,352V445H322V380" class="w" stroke="#d33"/><path d="M140,352V458H316V396" class="w" stroke="#222"/>
+  ${wires}${comp}${labels}</svg>`;
+}
+
+/* ---------- breadboard yerleşimi ---------- */
+const BP=13,BX=44,ROW={a:134,b:147,c:160,d:173,e:186,f:216,g:229,h:242,i:255,j:268},RAIL={'-':96,'+':109,'b+':295,'b-':308};
+const hx=c=>BX+(c-1)*BP,HY=r=>ROW[r];
+const pc=h=>[h[0],+h.slice(1)];
+const PINC={'5V':'#d32f2f',GND:'#222',A0:'#00979d',D2:'#e8730c',D5:'#f2a900',D6:'#2f7fe0',D7:'#8e44c9',D8:'#c2185b',D9:'#f08c1a'};
+function layout(p){
+  const G=[],add=(name,lines,items)=>G.push({name,lines,items});
+  add('Güç ve ray köprüleri',['Arduino 5V → üst + ray (sütun 1)','Arduino GND → üst − ray (sütun 3)'],[{t:'aw',pin:'5V',col:1,rail:'+'},{t:'aw',pin:'GND',col:3,rail:'-'}]);
+  let c=5;
+  p.parts.forEach(q=>{
+    if(q.k==='ldr'){add('LDR + 10 kΩ (gerilim bölücü)',[`LDR bacakları: d${c} ve d${c+2}`,`Kablo: a${c} → üst + ray`,`10 kΩ direnç: c${c+2} – c${c+5}`,`Kablo: a${c+5} → üst − ray`,`Arduino A0 → b${c+2} (LDR ile direncin birleştiği sütun)`],
+      [{t:'ldr',c},{t:'j',h:'a'+c,r:'+'},{t:'res',h1:'c'+(c+2),h2:'c'+(c+5),v:'10k'},{t:'j',h:'a'+(c+5),r:'-'},{t:'aw',pin:'A0',col:c+2,row:'b'}]);c+=8}
+    else if(q.k==='pot'){add('Potansiyometre',[`Bacaklar: e${c}, e${c+1} (orta = wiper), e${c+2}`,`Kablo: a${c} → üst + ray`,`Arduino A0 → b${c+1}`,`Kablo: a${c+2} → üst − ray`],
+      [{t:'pot',c},{t:'j',h:'a'+c,r:'+'},{t:'aw',pin:'A0',col:c+1,row:'b'},{t:'j',h:'a'+(c+2),r:'-'}]);c+=5}
+    else if(q.k==='btn'){add('Buton (ortadaki boşluğun üstünde)',[`Bacaklar: e${c}, e${c+2}, f${c}, f${c+2}`,`Arduino D2 → b${c}`,`Kablo: j${c+2} → alt − ray (çapraz bacak = GND)`],
+      [{t:'btn',c},{t:'aw',pin:'D2',col:c,row:'b'},{t:'j',h:'j'+(c+2),r:'b-'}]);c+=5}
+    else if(q.k==='led'){add(`${q.l} LED (D${q.pin})`,[`Arduino D${q.pin} → b${c}`,`220 Ω direnç: d${c} – d${c+3}`,`LED uzun bacak (anot +) e${c+3}, kısa bacak (katot) e${c+4}`,`Kablo: a${c+4} → üst − ray`],
+      [{t:'aw',pin:'D'+q.pin,col:c,row:'b'},{t:'res',h1:'d'+c,h2:'d'+(c+3),v:'220'},{t:'led',c:c+3,pin:q.pin,col:q.c},{t:'j',h:'a'+(c+4),r:'-'}]);c+=7}
+    else if(q.k==='buz'){add('Aktif buzzer (D8)',[`Uzun bacak (+) d${c}, kısa bacak (−) d${c+3}`,`Arduino D8 → b${c}`,`Kablo: a${c+3} → üst − ray`],
+      [{t:'buz',c},{t:'aw',pin:'D8',col:c,row:'b'},{t:'j',h:'a'+(c+3),r:'-'}]);c+=6}
+    else if(q.k==='servo'){add('SG90 servo (alt yarı)',[`Servo kabloları: kahverengi j${c}, kırmızı j${c+1}, turuncu j${c+2}`,`Kablo: i${c} → alt − ray`,`Kablo: i${c+1} → alt + ray`,`Arduino D9 → h${c+2}`],
+      [{t:'servo',c},{t:'j',h:'i'+c,r:'b-'},{t:'j',h:'i'+(c+1),r:'b+'},{t:'aw',pin:'D9',col:c+2,row:'h'}]);c+=5}
+  });
+  G[0].lines.push(`Köprü: üst − ray → alt − ray (sütun ${c})`,`Köprü: üst + ray → alt + ray (sütun ${c+1})`);
+  G[0].items.push({t:'br',col:c,a:'-',b:'b-',k:'#222'},{t:'br',col:c+1,a:'+',b:'b+',k:'#d32f2f'});
+  return {groups:G,N:Math.min(63,c+4)};
+}
+function drawBB(p,L){
+  const N=L.N,W=hx(N)+30;let holes='',nums='',out='';
+  for(let c=1;c<=N;c++){const x=hx(c);for(const r in ROW)holes+=`<rect x="${x-2.5}" y="${ROW[r]-2.5}" width="5" height="5" rx="1" class="hl"/>`;
+    for(const r in RAIL)holes+=`<rect x="${x-2.5}" y="${RAIL[r]-2.5}" width="5" height="5" rx="1" class="hl"/>`;
+    if(c===1||c%5===0)nums+=`<text x="${x}" y="125" class="cn">${c}</text><text x="${x}" y="284" class="cn">${c}</text>`}
+  for(const r in ROW)nums+=`<text x="30" y="${ROW[r]+3.5}" class="cn">${r}</text><text x="${hx(N)+14}" y="${ROW[r]+3.5}" class="cn">${r}</text>`;
+  const rl=(y,k,t)=>`<line x1="${hx(1)-6}" y1="${y}" x2="${hx(N)+6}" y2="${y}" stroke="${k}" stroke-width="1.4" opacity=".7"/><text x="30" y="${y+4}" class="rn" fill="${k}">${t}</text>`;
+  const rails=rl(RAIL['-']-7,'#2a6fd6','−')+rl(RAIL['+']+7,'#d32f2f','+')+rl(RAIL['b+']-7,'#d32f2f','+')+rl(RAIL['b-']+7,'#2a6fd6','−');
+  const pins=[];
+  L.groups.forEach((g,gi)=>{let s='';g.items.forEach(it=>{
+    if(it.t==='aw'){const x=hx(it.col),y=it.rail?RAIL[it.rail]:HY(it.row),k=PINC[it.pin];pins.push({x,pin:it.pin});
+      s+=`<line x1="${x}" y1="44" x2="${x}" y2="${y}" stroke="${k}" class="wr"/><circle cx="${x}" cy="${y}" r="3" fill="${k}"/>`}
+    else if(it.t==='br'){const x=hx(it.col);s+=`<line x1="${x}" y1="${RAIL[it.a]}" x2="${x}" y2="${RAIL[it.b]}" stroke="${it.k}" class="wr"/><circle cx="${x}" cy="${RAIL[it.a]}" r="3" fill="${it.k}"/><circle cx="${x}" cy="${RAIL[it.b]}" r="3" fill="${it.k}"/>`}
+    else if(it.t==='j'){const [r,c]=pc(it.h),x=hx(c),k=it.r.includes('+')?'#d32f2f':'#222';s+=`<line x1="${x}" y1="${HY(r)}" x2="${x}" y2="${RAIL[it.r]}" stroke="${k}" class="wr"/><circle cx="${x}" cy="${HY(r)}" r="3" fill="${k}"/><circle cx="${x}" cy="${RAIL[it.r]}" r="3" fill="${k}"/>`}
+    else if(it.t==='res'){const [r1,c1]=pc(it.h1),[,c2]=pc(it.h2),x1=hx(c1),x2=hx(c2),y=HY(r1),m=(x1+x2)/2;
+      s+=`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#9aa5a6" stroke-width="2"/><circle cx="${x1}" cy="${y}" r="2.6" fill="#9aa5a6"/><circle cx="${x2}" cy="${y}" r="2.6" fill="#9aa5a6"/><rect x="${m-13}" y="${y-4.5}" width="26" height="9" rx="4" fill="#dcc79c" stroke="#8c7655"/>${(it.v==='220'?['#c0392b','#c0392b','#6b4226']:['#6b4226','#111','#e67e22']).map((b,i)=>`<rect x="${m-8+i*5}" y="${y-4.5}" width="2.6" height="9" fill="${b}"/>`).join('')}<rect x="${m+7}" y="${y-4.5}" width="2.6" height="9" fill="#c9a227"/>`}
+    else if(it.t==='led'){const xa=hx(it.c),xk=hx(it.c+1),y=HY('e'),m=(xa+xk)/2;
+      s+=`<line x1="${xa}" y1="${y}" x2="${m-3}" y2="201" stroke="#9aa5a6" stroke-width="2"/><line x1="${xk}" y1="${y}" x2="${m+3}" y2="201" stroke="#9aa5a6" stroke-width="2"/><circle data-g="${it.pin}" cx="${m}" cy="201" r="16" fill="${it.col}" opacity="0" filter="url(#bb2)"/><circle data-l="${it.pin}" cx="${m}" cy="201" r="9" fill="${it.col}" stroke="rgba(0,0,0,.4)" opacity=".28"/><text x="${xa-7}" y="${y-5}" class="pm">+</text>`}
+    else if(it.t==='btn'){const x1=hx(it.c),x2=hx(it.c+2);s+=`<g data-btn class="sb"><rect x="${x1-6}" y="${HY('e')-6}" width="${x2-x1+12}" height="${HY('f')-HY('e')+12}" rx="3" fill="#2b3132"/><circle data-cap cx="${(x1+x2)/2}" cy="201" r="9" fill="#e8730c"/>${[[x1,'e'],[x2,'e'],[x1,'f'],[x2,'f']].map(([xx,r])=>`<circle cx="${xx}" cy="${HY(r)}" r="2.4" fill="#c9ced0"/>`).join('')}</g>`}
+    else if(it.t==='pot'){const x1=hx(it.c),x2=hx(it.c+2),m=(x1+x2)/2;s+=`<rect x="${x1-9}" y="${HY('e')+4}" width="${x2-x1+18}" height="44" rx="5" fill="#2f63c4"/><g data-knob style="transform-origin:${m}px ${HY('e')+26}px"><circle cx="${m}" cy="${HY('e')+26}" r="12" fill="#e9eef0"/><rect x="${m-1.5}" y="${HY('e')+15}" width="3" height="10" fill="#2f63c4"/></g>${[0,1,2].map(i=>`<circle cx="${hx(it.c+i)}" cy="${HY('e')}" r="2.6" fill="#c9ced0"/>`).join('')}`}
+    else if(it.t==='ldr'){const x1=hx(it.c),x2=hx(it.c+2),m=(x1+x2)/2,y=HY('d');s+=`<circle data-sun cx="${m}" cy="203" r="26" fill="#ffd94a" filter="url(#bb2)" opacity=".3"/><line x1="${x1}" y1="${y}" x2="${m-4}" y2="200" stroke="#9aa5a6" stroke-width="2"/><line x1="${x2}" y1="${y}" x2="${m+4}" y2="200" stroke="#9aa5a6" stroke-width="2"/><circle cx="${x1}" cy="${y}" r="2.6" fill="#9aa5a6"/><circle cx="${x2}" cy="${y}" r="2.6" fill="#9aa5a6"/><circle cx="${m}" cy="203" r="10" fill="#d8a96f" stroke="#8a5a2b"/><path d="M${m-6},199h12v3.5h-12v3.5h12" fill="none" stroke="#9b2d1f" stroke-width="1.6"/>`}
+    else if(it.t==='buz'){const x1=hx(it.c),x2=hx(it.c+3),m=(x1+x2)/2;s+=`<line x1="${x1}" y1="${HY('d')}" x2="${x1}" y2="${HY('e')+6}" stroke="#9aa5a6" stroke-width="2"/><line x1="${x2}" y1="${HY('d')}" x2="${x2}" y2="${HY('e')+6}" stroke="#9aa5a6" stroke-width="2"/><circle cx="${m}" cy="${HY('f')+4}" r="22" fill="#1d2122"/><circle cx="${m}" cy="${HY('f')+4}" r="5" fill="#3a4142"/><circle cx="${x1}" cy="${HY('d')}" r="2.6" fill="#c9ced0"/><circle cx="${x2}" cy="${HY('d')}" r="2.6" fill="#c9ced0"/><text x="${x1-7}" y="${HY('d')-5}" class="pm">+</text><g data-waves opacity="0" stroke="#e8730c" stroke-width="2.5" fill="none"><path d="M${m+27},${HY('f')-8}a16,16 0 0 1 0,24"/><path d="M${m+34},${HY('f')-15}a26,26 0 0 1 0,38"/></g>`}
+    else if(it.t==='servo'){const x=[0,1,2].map(i=>hx(it.c+i)),cols=['#7a4a2a','#d32f2f','#f08c1a'],sx=x[0]-12,sy=338;
+      s+=x.map((xx,i)=>`<line x1="${xx}" y1="${HY('j')}" x2="${xx}" y2="${sy}" stroke="${cols[i]}" stroke-width="3"/><circle cx="${xx}" cy="${HY('j')}" r="3" fill="${cols[i]}"/>`).join('')+`<rect x="${sx}" y="${sy}" width="96" height="40" rx="5" fill="#2f63c4"/><text x="${sx+24}" y="${sy+25}" class="svl">SG90</text><g data-arm data-dir="bb" style="transform-origin:${sx+70}px ${sy+20}px;transition:transform .35s"><rect x="${sx+70}" y="${sy+16}" width="34" height="8" rx="4" fill="#f4f4f4" stroke="#999"/></g><circle cx="${sx+70}" cy="${sy+20}" r="6" fill="#f4f4f4" stroke="#999"/>`}
+  });out+=`<g data-grp="${gi}">${s}</g>`});
+  const hdr=pins.map(p=>`<rect x="${p.x-15}" y="16" width="30" height="20" rx="4" fill="#ffd166"/><text x="${p.x}" y="30" class="pn">${p.pin}</text>`).join('');
+  return `<svg viewBox="0 0 ${W+16} 392" role="img" aria-label="${p.t} breadboard yerleşimi">
+  <defs><filter id="bb2" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+  <style>.hl{fill:#bdb8a8}.cn{font:9.5px "JetBrains Mono","DejaVu Sans Mono",monospace;fill:#6d6a5f;text-anchor:middle}.rn{font:700 13px sans-serif;text-anchor:middle}.wr{stroke-width:3.4;stroke-linecap:round}.pn{font:700 10px "JetBrains Mono","DejaVu Sans Mono",monospace;fill:#10201f;text-anchor:middle}.pm{font:700 11px sans-serif;fill:#d32f2f;text-anchor:middle}.svl{font:600 11px "IBM Plex Sans",sans-serif;fill:#fff;text-anchor:middle}.sb{cursor:pointer}svg.f [data-grp]{opacity:.15;transition:opacity .2s}svg.f [data-grp].on{opacity:1}</style>
+  <rect width="100%" height="392" fill="var(--bg)"/>
+  <rect x="6" y="6" width="${W+4}" height="40" rx="8" fill="#00838a"/>
+  <rect x="14" y="80" width="${W-8}" height="244" rx="10" fill="#f1efe8" stroke="#cfcab9"/><text x="16" y="342" style="font:12px 'IBM Plex Sans',sans-serif;fill:var(--mute)">Sarı etiketler: Arduino UNO pinleri · sağdaki boş sütunlar (… 63) çizilmedi</text><rect x="${hx(1)-6}" y="${(ROW.e+ROW.f)/2-4}" width="${hx(N)-hx(1)+12}" height="8" rx="3" fill="#dcd8cb"/>
+  ${rails}${holes}${nums}${hdr}${out}</svg>`;
+}
+let view='bb',hiOn=null;
+function setView(v){view=v;qa('.vw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));qa('.v').forEach(d=>d.hidden=!d.classList.contains(v))}
+function hiGrp(i,btn){const svg=document.querySelector('.v.bb svg');if(!svg)return;const same=hiOn===i;hiOn=same?null:i;svg.classList.toggle('f',!same);svg.querySelectorAll('[data-grp]').forEach(g=>g.classList.toggle('on',g.dataset.grp===i));qa('.place button').forEach(b=>b.setAttribute('aria-pressed',!same&&b===btn));if(!same){setView('bb');svg.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+
+/* ---------- sayfa ---------- */
+const $=id=>document.getElementById(id);const qa=s=>document.querySelectorAll(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const RE=/(#include\s*<\w+\.h>)|(\/\/.*$)|("(?:[^"\\]|\\.)*")|\b(int|void|unsigned|long|if|else|for|while|return)\b|\b(pinMode|digitalWrite|digitalRead|analogRead|delay|millis|map|abs|Serial|begin|println|print|attach|write|Servo|showCount|setAll)\b|\b(HIGH|LOW|INPUT_PULLUP|OUTPUT|A0)\b|\b(\d+UL|\d+)\b/gm;
+function hl(src){let o='',last=0;for(const m of src.matchAll(RE)){o+=esc(src.slice(last,m.index));const cls=m[1]?'m':m[2]?'c':m[3]?'s':m[4]?'k':m[5]?'f':m[6]?'m':'n';o+=`<span class="${cls}">${esc(m[0])}</span>`;last=m.index+m[0].length}return o+esc(src.slice(last))}
+const cbox=(c,i)=>`<div class="cbox"><button class="cp" type="button" data-i="${i}">Kopyala</button><pre><code>${hl(c)}</code></pre></div>`;
+const conn={ldr:['LDR','5V → LDR → A0, ve A0 → 10 kΩ → GND (gerilim bölücü). Işık arttıkça okuma büyür.'],pot:['Potansiyometre','Dış bacaklar 5V ve GND\'ye, orta bacak (wiper) A0\'a.'],btn:['Buton','Bir bacak D2, çapraz bacak GND. Direnç yok: INPUT_PULLUP, basılıyken LOW okur.'],servo:['SG90 servo','Kahverengi → GND, kırmızı → 5V, turuncu (sinyal) → D9.'],buz:['Aktif buzzer','Uzun bacak (+) D8\'e, kısa bacak (−) GND\'ye.']};
+
+$('tabs').innerHTML=P.map(p=>`<a href="#${p.t.toLowerCase()}" data-t="${p.t}">${p.t} · ${p.tr}<small>${p.name}</small></a>`).join('');
+
+let cur,st,snippets=[],buzOn=false,ac,osc;
+function log(s){const m=$('mon');m.insertAdjacentHTML('beforeend',esc(s)+'\n');m.scrollTop=m.scrollHeight}
+function load(){
+  const h=location.hash.slice(1).toUpperCase();cur=P.find(p=>p.t===h)||P[0];
+  document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.t===cur.t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  const L=layout(cur);hiOn=null;
+  $('fig').innerHTML=`<div class="vw" role="group" aria-label="Görünüm"><button type="button" data-v="bb">Breadboard (delik delik)</button><button type="button" data-v="sch">Şema</button></div><div class="v bb">${drawBB(cur,L)}</div><div class="v sch">${draw(cur)}</div>`;
+  setView(view);
+  qa('.vw button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
+  const ldr=cur.inp==='ldr';
+  $('anName').textContent=ldr?'Işık seviyesi (LDR → A0)':'Potansiyometre (A0)';
+  $('lo').textContent=ldr?'karanlık · 0':'sol · 0';$('hi').textContent=ldr?'1023 · aydınlık':'1023 · sağ';
+  $('an').value=cur.def;reset();
+  qa('[data-btn]').forEach(b=>b.addEventListener('pointerdown',press));
+  snippets=[cur.code,...cur.tries.map(t=>t.c)];
+  $('doc').innerHTML=`<h2>${cur.t}. ${cur.tr} <span style="color:var(--mute);font-weight:400">(${cur.name})</span></h2><p class="goal">${esc(cur.goal)}</p>
+  <h3>İstenen davranış</h3><ul>${cur.beh.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>
+  <h3>Bağlantılar</h3><div class="scroll"><table><thead><tr><th>Parça</th><th>Bağlantı</th></tr></thead><tbody>${cur.parts.map(q=>{const c=q.k==='led'?[`${q.l} LED`,`D${q.pin} → 220 Ω → LED uzun bacak (anot); kısa bacak (katot) → GND.`]:conn[q.k];return `<tr><td>${esc(c[0])}</td><td>${esc(c[1])}</td></tr>`}).join('')}</tbody></table></div>
+  <h3>Breadboard yerleşimi</h3><p class="tip" style="margin-top:0">Bir adıma dokun: çizimde o parça vurgulanır. Sütunlar (1-63) ve satırlar (a-j) breadboard'un kenarında yazar; senin breadboard'unda harfler ters sırada olabilir, önemli olan aynı sütun ve ortadaki boşluğun aynı tarafı.</p>
+  <ol class="place">${L.groups.map((g,i)=>`<li><button type="button" data-grp="${i}"><b>${esc(g.name)}</b>${g.lines.map(x=>`<span>${esc(x)}</span>`).join('')}</button></li>`).join('')}</ol>
+  <h3>Kod</h3>${cbox(cur.code,0)}<p class="tip">ID satırındaki numarayı ve değerleri sınav kartındakilerle değiştir.</p>
+  <h3>Kontrol adımları</h3><ol class="steps">${cur.steps.map((s,i)=>`<li><input type="checkbox" id="s${i}" aria-label="Adım ${i+1}"><label for="s${i}"><b>${i+1}.</b> ${esc(s)}</label></li>`).join('')}</ol>
+  <h3>Bunu dene (sınavda istenecek türden değişiklikler)</h3>${cur.tries.map((t,i)=>`<details><summary>${esc(t.q)}</summary><p>${esc(t.p)}</p>${cbox(t.c,i+1)}</details>`).join('')}`;
+}
+function reset(){st=SIM[cur.t].init();$('mon').innerHTML=`<span class="h">Serial Monitor · 9600 baud</span>\n`;log(cur.code.match(/println\("(ID[^"]*)"/)[1])}
+function press(){const t=performance.now();SIM[cur.t].press(st,+$('an').value,t,log);qa('[data-cap]').forEach(c=>{c.setAttribute('fill','#8a3c00');setTimeout(()=>c.setAttribute('fill','#e8730c'),180)})}
+function sound(on){if(on===buzOn)return;buzOn=on;if(!$('snd').checked)return;try{ac=ac||new AudioContext();if(on){osc=ac.createOscillator();const g=ac.createGain();g.gain.value=.08;osc.frequency.value=2300;osc.connect(g).connect(ac.destination);osc.start()}else if(osc){osc.stop();osc=null}}catch(e){}}
+function frame(){
+  if(cur&&st){const a=+$('an').value,t=performance.now(),r=SIM[cur.t].tick(st,a,t);
+  $('anVal').textContent=a;
+  for(const k of [5,6,7]){const on=!!r.o[k];qa(`[data-l="${k}"]`).forEach(e=>e.setAttribute('opacity',on?1:.28));qa(`[data-g="${k}"]`).forEach(e=>e.setAttribute('opacity',on?.85:0))}
+  const ws=qa('[data-waves]');ws.forEach(e=>e.setAttribute('opacity',r.buz?1:0));sound(!!r.buz&&ws.length>0);
+  qa('[data-arm]').forEach(e=>e.style.transform=`rotate(${(e.dataset.dir==='bb'?-90:0)+(r.servo||0)}deg)`);
+  qa('[data-knob]').forEach(e=>e.style.transform=`rotate(${a/1023*270-135}deg)`);
+  qa('[data-sun]').forEach(e=>e.setAttribute('opacity',(a/1023*.9).toFixed(2)));
+  $('note').textContent=r.note}
+  requestAnimationFrame(frame);
+}
+$('btn').addEventListener('click',press);
+$('reset').addEventListener('click',reset);
+$('snd').addEventListener('change',()=>{if(!$('snd').checked&&osc){try{osc.stop()}catch(e){}osc=null}buzOn=false});
+$('doc').addEventListener('click',e=>{const gb=e.target.closest('.place button');if(gb){hiGrp(gb.dataset.grp,gb);return}const b=e.target.closest('.cp');if(!b)return;try{navigator.clipboard.writeText(snippets[+b.dataset.i]).then(()=>{b.textContent='Kopyalandı';setTimeout(()=>b.textContent='Kopyala',1400)},()=>{b.textContent='Kopyalanamadı'})}catch(err){b.textContent='Kopyalanamadı'}});
+window.addEventListener('hashchange',load);
+load();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
