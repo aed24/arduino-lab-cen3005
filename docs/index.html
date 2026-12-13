@@ -728,7 +728,7 @@ function draw(p){
 }
 
 /* ---------- breadboard yerleşimi ---------- */
-const BP=13,BX=44,ROW={a:134,b:147,c:160,d:173,e:186,f:216,g:229,h:242,i:255,j:268},RAIL={'-':96,'+':109,'b+':295,'b-':308};
+const BP=13,BX=44,ROW={a:134,b:147,c:160,d:173,e:186,f:216,g:229,h:242,i:255,j:268},RAIL={'+':96,'-':109,'b+':295,'b-':308};
 const hx=c=>BX+(c-1)*BP,HY=r=>ROW[r];
 const pc=h=>[h[0],+h.slice(1)];
 const PINC={'5V':'#d32f2f',GND:'#222',A0:'#00979d',D2:'#e8730c',D5:'#f2a900',D6:'#2f7fe0',D7:'#8e44c9',D8:'#c2185b',D9:'#f08c1a'};
@@ -740,8 +740,8 @@ function layout(p){
   p.parts.forEach(q=>{
     if(q.k==='ldr'){add('LDR + 10 kΩ (gerilim bölücü, üst yarı)',[`LDR bacakları: d${c} ve d${c+2}`,`Kablo: a${c} → üst + ray`,`10 kΩ direnç: c${c+2} – c${c+5}`,`Kablo: a${c+5} → üst − ray`,`Arduino A0 → b${c+2} (LDR ile direncin birleştiği sütun)`],
       [{t:'ldr',c},{t:'j',h:'a'+c,r:'+'},{t:'res',h1:'c'+(c+2),h2:'c'+(c+5),v:'10k'},{t:'j',h:'a'+(c+5),r:'-'},{t:'aw',pin:'A0',col:c+2,row:'b'}]);c+=7}
-    else if(q.k==='pot'){add('Potansiyometre (üst yarı)',[`Bacaklar: e${c}, e${c+1} (orta = wiper), e${c+2}`,`Kablo: a${c} → üst + ray`,`Arduino A0 → b${c+1}`,`Kablo: a${c+2} → üst − ray`],
-      [{t:'pot',c},{t:'j',h:'a'+c,r:'+'},{t:'aw',pin:'A0',col:c+1,row:'b'},{t:'j',h:'a'+(c+2),r:'-'}]);c+=4}
+    else if(q.k==='pot'){add('Potansiyometre (üst yarı, bacaklar arası 1 delik boş)',[`Bacaklar: e${c}, e${c+2} (orta = wiper), e${c+4}`,`Kablo: a${c} → üst + ray`,`Arduino A0 → b${c+2}`,`Kablo: a${c+4} → üst − ray`],
+      [{t:'pot',c},{t:'j',h:'a'+c,r:'+'},{t:'aw',pin:'A0',col:c+2,row:'b'},{t:'j',h:'a'+(c+4),r:'-'}]);c+=6}
     else if(q.k==='btn'){add('Buton (ortadaki boşluğun üstünde)',[`Bacaklar: e${c}, e${c+2}, f${c}, f${c+2}`,`Arduino D2 → b${c}`,`Kablo: j${c+2} → alt − ray (çapraz bacak = GND)`],
       [{t:'btn',c},{t:'aw',pin:'D2',col:c,row:'b'},{t:'j',h:'j'+(c+2),r:'b-'}]);c+=4}
     else if(q.k==='led'){add(`${q.l} LED (D${q.pin}, alt yarı)`,[`Arduino D${q.pin} → f${c}`,`LED uzun bacak (anot +) i${c}, kısa bacak (katot) i${c+1}`,`220 Ω direnç: j${c+1} → alt − ray`],
@@ -761,7 +761,7 @@ function drawBB(p,L){
     if(c===1||c%5===0)nums+=`<text x="${x}" y="125" class="cn">${c}</text><text x="${x}" y="284" class="cn">${c}</text>`}
   for(const r in ROW)nums+=`<text x="30" y="${ROW[r]+3.5}" class="cn">${r}</text><text x="${hx(N)+14}" y="${ROW[r]+3.5}" class="cn">${r}</text>`;
   const rl=(y,k,t)=>`<line x1="${hx(1)-6}" y1="${y}" x2="${hx(N)+6}" y2="${y}" stroke="${k}" stroke-width="1.4" opacity=".7"/><text x="30" y="${y+4}" class="rn" fill="${k}">${t}</text>`;
-  const rails=rl(RAIL['-']-7,'#2a6fd6','−')+rl(RAIL['+']+7,'#d32f2f','+')+rl(RAIL['b+']-7,'#d32f2f','+')+rl(RAIL['b-']+7,'#2a6fd6','−');
+  const rails=rl(RAIL['+']-7,'#d32f2f','+')+rl(RAIL['-']+7,'#2a6fd6','−')+rl(RAIL['b+']-7,'#d32f2f','+')+rl(RAIL['b-']+7,'#2a6fd6','−');
   const pins=[];
   L.groups.forEach((g,gi)=>{let s='';g.items.forEach(it=>{
     if(it.t==='aw'){const x=hx(it.col),y=it.rail?RAIL[it.rail]:HY(it.row),k=PINC[it.pin];pins.push({x,pin:it.pin});
@@ -775,7 +775,7 @@ function drawBB(p,L){
     else if(it.t==='led'){const xa=hx(it.c),xk=hx(it.c+1),y=HY(it.row||'e'),m=(xa+xk)/2,by=(it.row||'e')==='e'?201:y-21;
       s+=`<line x1="${xa}" y1="${y}" x2="${m-3}" y2="${by}" stroke="#9aa5a6" stroke-width="2"/><line x1="${xk}" y1="${y}" x2="${m+3}" y2="${by}" stroke="#9aa5a6" stroke-width="2"/><circle data-g="${it.pin}" cx="${m}" cy="${by}" r="16" fill="${it.col}" opacity="0" filter="url(#bb2)"/><circle data-l="${it.pin}" cx="${m}" cy="${by}" r="9" fill="${it.col}" stroke="rgba(0,0,0,.4)" opacity=".28"/><text x="${xa-7}" y="${y-5}" class="pm">+</text>`}
     else if(it.t==='btn'){const x1=hx(it.c),x2=hx(it.c+2);s+=`<g data-btn class="sb"><rect x="${x1-6}" y="${HY('e')-6}" width="${x2-x1+12}" height="${HY('f')-HY('e')+12}" rx="3" fill="#2b3132"/><circle data-cap cx="${(x1+x2)/2}" cy="201" r="9" fill="#e8730c"/>${[[x1,'e'],[x2,'e'],[x1,'f'],[x2,'f']].map(([xx,r])=>`<circle cx="${xx}" cy="${HY(r)}" r="2.4" fill="#c9ced0"/>`).join('')}</g>`}
-    else if(it.t==='pot'){const x1=hx(it.c),x2=hx(it.c+2),m=(x1+x2)/2;s+=`<rect x="${x1-9}" y="${HY('e')+4}" width="${x2-x1+18}" height="44" rx="5" fill="#2f63c4"/><g data-knob style="transform-origin:${m}px ${HY('e')+26}px"><circle cx="${m}" cy="${HY('e')+26}" r="12" fill="#e9eef0"/><rect x="${m-1.5}" y="${HY('e')+15}" width="3" height="10" fill="#2f63c4"/></g>${[0,1,2].map(i=>`<circle cx="${hx(it.c+i)}" cy="${HY('e')}" r="2.6" fill="#c9ced0"/>`).join('')}`}
+    else if(it.t==='pot'){const x1=hx(it.c),x2=hx(it.c+4),m=(x1+x2)/2;s+=`<rect x="${x1-9}" y="${HY('e')+4}" width="${x2-x1+18}" height="44" rx="5" fill="#2f63c4"/><g data-knob style="transform-origin:${m}px ${HY('e')+26}px"><circle cx="${m}" cy="${HY('e')+26}" r="12" fill="#e9eef0"/><rect x="${m-1.5}" y="${HY('e')+15}" width="3" height="10" fill="#2f63c4"/></g>${[0,2,4].map(i=>`<circle cx="${hx(it.c+i)}" cy="${HY('e')}" r="2.6" fill="#c9ced0"/>`).join('')}`}
     else if(it.t==='ldr'){const x1=hx(it.c),x2=hx(it.c+2),m=(x1+x2)/2,y=HY('d');s+=`<circle data-sun cx="${m}" cy="203" r="26" fill="#ffd94a" filter="url(#bb2)" opacity=".3"/><line x1="${x1}" y1="${y}" x2="${m-4}" y2="200" stroke="#9aa5a6" stroke-width="2"/><line x1="${x2}" y1="${y}" x2="${m+4}" y2="200" stroke="#9aa5a6" stroke-width="2"/><circle cx="${x1}" cy="${y}" r="2.6" fill="#9aa5a6"/><circle cx="${x2}" cy="${y}" r="2.6" fill="#9aa5a6"/><circle cx="${m}" cy="203" r="10" fill="#d8a96f" stroke="#8a5a2b"/><path d="M${m-6},199h12v3.5h-12v3.5h12" fill="none" stroke="#9b2d1f" stroke-width="1.6"/>`}
     else if(it.t==='buz'){const x1=hx(it.c),x2=hx(it.c+3),m=(x1+x2)/2,ly=HY(it.row||'d'),cy=HY('e')-6;s+=`<line x1="${x1}" y1="${ly}" x2="${x1}" y2="${cy+12}" stroke="#9aa5a6" stroke-width="2"/><line x1="${x2}" y1="${ly}" x2="${x2}" y2="${cy+12}" stroke="#9aa5a6" stroke-width="2"/><circle cx="${m}" cy="${cy}" r="21" fill="#1d2122"/><circle cx="${m}" cy="${cy}" r="5" fill="#3a4142"/><circle cx="${x1}" cy="${ly}" r="2.6" fill="#c9ced0"/><circle cx="${x2}" cy="${ly}" r="2.6" fill="#c9ced0"/><text x="${x1-7}" y="${ly+12}" class="pm">+</text><g data-waves opacity="0" stroke="#e8730c" stroke-width="2.5" fill="none"><path d="M${m+26},${cy-12}a16,16 0 0 1 0,24"/><path d="M${m+33},${cy-19}a26,26 0 0 1 0,38"/></g>`}
     else if(it.t==='servo'){const x=[0,1,2].map(i=>hx(it.c+i)),cols=['#7a4a2a','#d32f2f','#f08c1a'],sx=x[0]-12,sy=338;

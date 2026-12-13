@@ -28,36 +28,36 @@ Yerleşim 1-30. sütunlara sığar: yarım (400 delik, 30 sütun) ve tam (830 de
 - [ ] Köprü: üst − ray → alt − ray (sütun 29)
 - [ ] Köprü: üst + ray → alt + ray (sütun 30)
 
-**Potansiyometre (üst yarı)**
+**Potansiyometre (üst yarı, bacaklar arası 1 delik boş)**
 
-- [ ] Bacaklar: e5, e6 (orta = wiper), e7
+- [ ] Bacaklar: e5, e7 (orta = wiper), e9
 - [ ] Kablo: a5 → üst + ray
-- [ ] Arduino A0 → b6
-- [ ] Kablo: a7 → üst − ray
+- [ ] Arduino A0 → b7
+- [ ] Kablo: a9 → üst − ray
 
 **Buton (ortadaki boşluğun üstünde)**
 
-- [ ] Bacaklar: e9, e11, f9, f11
-- [ ] Arduino D2 → b9
-- [ ] Kablo: j11 → alt − ray (çapraz bacak = GND)
+- [ ] Bacaklar: e11, e13, f11, f13
+- [ ] Arduino D2 → b11
+- [ ] Kablo: j13 → alt − ray (çapraz bacak = GND)
 
 **LED 1 LED (D5, alt yarı)**
 
-- [ ] Arduino D5 → f13
-- [ ] LED uzun bacak (anot +) i13, kısa bacak (katot) i14
-- [ ] 220 Ω direnç: j14 → alt − ray
+- [ ] Arduino D5 → f15
+- [ ] LED uzun bacak (anot +) i15, kısa bacak (katot) i16
+- [ ] 220 Ω direnç: j16 → alt − ray
 
 **LED 2 LED (D6, alt yarı)**
 
-- [ ] Arduino D6 → f16
-- [ ] LED uzun bacak (anot +) i16, kısa bacak (katot) i17
-- [ ] 220 Ω direnç: j17 → alt − ray
+- [ ] Arduino D6 → f18
+- [ ] LED uzun bacak (anot +) i18, kısa bacak (katot) i19
+- [ ] 220 Ω direnç: j19 → alt − ray
 
 **LED 3 LED (D7, alt yarı)**
 
-- [ ] Arduino D7 → f19
-- [ ] LED uzun bacak (anot +) i19, kısa bacak (katot) i20
-- [ ] 220 Ω direnç: j20 → alt − ray
+- [ ] Arduino D7 → f21
+- [ ] LED uzun bacak (anot +) i21, kısa bacak (katot) i22
+- [ ] 220 Ω direnç: j22 → alt − ray
 
 ## Kod
 
