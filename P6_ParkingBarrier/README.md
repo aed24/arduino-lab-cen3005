@@ -20,16 +20,16 @@ Servo ile bariyer: buton açar, potla ayarlanan süre sonra kendi kendine kapan�
 
 ## Breadboard yerleşimi (delik delik)
 
-Sütunlar 1-63, satırlar a-j. Breadboard'unda harfler ters sırada olabilir; önemli olan aynı sütun ve ortadaki boşluğun aynı tarafı. Ray: aynı hizadaki en yakın delik.
+Yerleşim 1-30. sütunlara sığar: yarım (400 delik, 30 sütun) ve tam (830 delik) breadboard'da aynı delikler. Satır harfleri breadboard'unda ters sırada olabilir; önemli olan aynı sütun ve ortadaki boşluğun aynı tarafı. Ray: aynı hizadaki en yakın delik. LED'in 220 Ω direnci katot tarafında: seri bağlı olduğu için kılavuzdaki anot tarafıyla aynı şey.
 
 **Güç ve ray köprüleri**
 
 - [ ] Arduino 5V → üst + ray (sütun 1)
 - [ ] Arduino GND → üst − ray (sütun 3)
-- [ ] Köprü: üst − ray → alt − ray (sütun 34)
-- [ ] Köprü: üst + ray → alt + ray (sütun 35)
+- [ ] Köprü: üst − ray → alt − ray (sütun 29)
+- [ ] Köprü: üst + ray → alt + ray (sütun 30)
 
-**Potansiyometre**
+**Potansiyometre (üst yarı)**
 
 - [ ] Bacaklar: e5, e6 (orta = wiper), e7
 - [ ] Kablo: a5 → üst + ray
@@ -38,30 +38,28 @@ Sütunlar 1-63, satırlar a-j. Breadboard'unda harfler ters sırada olabilir; ö
 
 **Buton (ortadaki boşluğun üstünde)**
 
-- [ ] Bacaklar: e10, e12, f10, f12
-- [ ] Arduino D2 → b10
-- [ ] Kablo: j12 → alt − ray (çapraz bacak = GND)
+- [ ] Bacaklar: e9, e11, f9, f11
+- [ ] Arduino D2 → b9
+- [ ] Kablo: j11 → alt − ray (çapraz bacak = GND)
 
-**Yeşil LED (D5)**
+**Yeşil LED (D5, alt yarı)**
 
-- [ ] Arduino D5 → b15
-- [ ] 220 Ω direnç: d15 – d18
-- [ ] LED uzun bacak (anot +) e18, kısa bacak (katot) e19
-- [ ] Kablo: a19 → üst − ray
+- [ ] Arduino D5 → f13
+- [ ] LED uzun bacak (anot +) i13, kısa bacak (katot) i14
+- [ ] 220 Ω direnç: j14 → alt − ray
 
-**Kırmızı LED (D6)**
+**Kırmızı LED (D6, alt yarı)**
 
-- [ ] Arduino D6 → b22
-- [ ] 220 Ω direnç: d22 – d25
-- [ ] LED uzun bacak (anot +) e25, kısa bacak (katot) e26
-- [ ] Kablo: a26 → üst − ray
+- [ ] Arduino D6 → f16
+- [ ] LED uzun bacak (anot +) i16, kısa bacak (katot) i17
+- [ ] 220 Ω direnç: j17 → alt − ray
 
 **SG90 servo (alt yarı)**
 
-- [ ] Servo kabloları: kahverengi j29, kırmızı j30, turuncu j31
-- [ ] Kablo: i29 → alt − ray
-- [ ] Kablo: i30 → alt + ray
-- [ ] Arduino D9 → h31
+- [ ] Servo kabloları: kahverengi j19, kırmızı j20, turuncu j21
+- [ ] Kablo: i19 → alt − ray
+- [ ] Kablo: i20 → alt + ray
+- [ ] Arduino D9 → h21
 
 ## Kod
 

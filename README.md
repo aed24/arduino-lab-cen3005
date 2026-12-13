@@ -29,12 +29,12 @@ Microprocessors and Microcontrollers dersinin Arduino lab kılavuzundaki 8 proje
 | Buzzer | D8 |
 | Servo sinyali | D9 |
 
-## Breadboard düzeni (tüm projelerde aynı mantık)
+## Breadboard düzeni (30 sütuna sığar)
 
-- Arduino 5V → üst + ray (sütun 1), GND → üst − ray (sütun 3); son parçadan sonra üst rayları alt raylara iki kısa kabloyla köprüle.
-- Her parça kendi sütunlarında: Arduino kabloları **b** satırına, raya giden kısa kablolar **a** (üst yarı) veya **i/j** (alt yarı) satırından.
-- LED: `Dx → b`, 220 Ω direnç `d` satırında 3 sütun boyunca, LED uzun bacak direncin bittiği sütunda (`e`), kısa bacak yanındaki sütunda, oradan − raya.
-- Buton ortadaki boşluğun üstünde (`e`/`f`); D2 bir köşeye, GND **çapraz** köşeye — buton hangi yönde takılırsa takılsın çalışır.
+- Arduino 5V → üst + ray (sütun 1), GND → üst − ray (sütun 3); sütun 29 ve 30'da üst rayları alt raylara iki kısa kabloyla köprüle.
+- **Üst yarı (a-e):** pot ya da LDR. Arduino kabloları **b** satırına, raya giden kısa kablolar **a** satırından.
+- **Buton** ortadaki boşluğun üstünde (`e`/`f`); D2 bir köşeye, GND **çapraz** köşeye — hangi yönde takılırsa takılsın çalışır.
+- **Alt yarı (f-j):** çıkışlar. LED: `Dx → f`, uzun bacak aynı sütunda `i`, kısa bacak yan sütunda `i`, 220 Ω direnç oradan (`j`) alt − raya. Buzzer ve servo da alt yarıda.
 
 ## GitHub Pages
 

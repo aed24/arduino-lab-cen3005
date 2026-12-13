@@ -734,25 +734,25 @@ const pc=h=>[h[0],+h.slice(1)];
 const PINC={'5V':'#d32f2f',GND:'#222',A0:'#00979d',D2:'#e8730c',D5:'#f2a900',D6:'#2f7fe0',D7:'#8e44c9',D8:'#c2185b',D9:'#f08c1a'};
 function layout(p){
   const G=[],add=(name,lines,items)=>G.push({name,lines,items});
-  add('Güç ve ray köprüleri',['Arduino 5V → üst + ray (sütun 1)','Arduino GND → üst − ray (sütun 3)'],[{t:'aw',pin:'5V',col:1,rail:'+'},{t:'aw',pin:'GND',col:3,rail:'-'}]);
+  add('Güç ve ray köprüleri',['Arduino 5V → üst + ray (sütun 1)','Arduino GND → üst − ray (sütun 3)','Köprü: üst − ray → alt − ray (sütun 29)','Köprü: üst + ray → alt + ray (sütun 30)'],
+    [{t:'aw',pin:'5V',col:1,rail:'+'},{t:'aw',pin:'GND',col:3,rail:'-'},{t:'br',col:29,a:'-',b:'b-',k:'#222'},{t:'br',col:30,a:'+',b:'b+',k:'#d32f2f'}]);
   let c=5;
   p.parts.forEach(q=>{
-    if(q.k==='ldr'){add('LDR + 10 kΩ (gerilim bölücü)',[`LDR bacakları: d${c} ve d${c+2}`,`Kablo: a${c} → üst + ray`,`10 kΩ direnç: c${c+2} – c${c+5}`,`Kablo: a${c+5} → üst − ray`,`Arduino A0 → b${c+2} (LDR ile direncin birleştiği sütun)`],
-      [{t:'ldr',c},{t:'j',h:'a'+c,r:'+'},{t:'res',h1:'c'+(c+2),h2:'c'+(c+5),v:'10k'},{t:'j',h:'a'+(c+5),r:'-'},{t:'aw',pin:'A0',col:c+2,row:'b'}]);c+=8}
-    else if(q.k==='pot'){add('Potansiyometre',[`Bacaklar: e${c}, e${c+1} (orta = wiper), e${c+2}`,`Kablo: a${c} → üst + ray`,`Arduino A0 → b${c+1}`,`Kablo: a${c+2} → üst − ray`],
-      [{t:'pot',c},{t:'j',h:'a'+c,r:'+'},{t:'aw',pin:'A0',col:c+1,row:'b'},{t:'j',h:'a'+(c+2),r:'-'}]);c+=5}
+    if(q.k==='ldr'){add('LDR + 10 kΩ (gerilim bölücü, üst yarı)',[`LDR bacakları: d${c} ve d${c+2}`,`Kablo: a${c} → üst + ray`,`10 kΩ direnç: c${c+2} – c${c+5}`,`Kablo: a${c+5} → üst − ray`,`Arduino A0 → b${c+2} (LDR ile direncin birleştiği sütun)`],
+      [{t:'ldr',c},{t:'j',h:'a'+c,r:'+'},{t:'res',h1:'c'+(c+2),h2:'c'+(c+5),v:'10k'},{t:'j',h:'a'+(c+5),r:'-'},{t:'aw',pin:'A0',col:c+2,row:'b'}]);c+=7}
+    else if(q.k==='pot'){add('Potansiyometre (üst yarı)',[`Bacaklar: e${c}, e${c+1} (orta = wiper), e${c+2}`,`Kablo: a${c} → üst + ray`,`Arduino A0 → b${c+1}`,`Kablo: a${c+2} → üst − ray`],
+      [{t:'pot',c},{t:'j',h:'a'+c,r:'+'},{t:'aw',pin:'A0',col:c+1,row:'b'},{t:'j',h:'a'+(c+2),r:'-'}]);c+=4}
     else if(q.k==='btn'){add('Buton (ortadaki boşluğun üstünde)',[`Bacaklar: e${c}, e${c+2}, f${c}, f${c+2}`,`Arduino D2 → b${c}`,`Kablo: j${c+2} → alt − ray (çapraz bacak = GND)`],
-      [{t:'btn',c},{t:'aw',pin:'D2',col:c,row:'b'},{t:'j',h:'j'+(c+2),r:'b-'}]);c+=5}
-    else if(q.k==='led'){add(`${q.l} LED (D${q.pin})`,[`Arduino D${q.pin} → b${c}`,`220 Ω direnç: d${c} – d${c+3}`,`LED uzun bacak (anot +) e${c+3}, kısa bacak (katot) e${c+4}`,`Kablo: a${c+4} → üst − ray`],
-      [{t:'aw',pin:'D'+q.pin,col:c,row:'b'},{t:'res',h1:'d'+c,h2:'d'+(c+3),v:'220'},{t:'led',c:c+3,pin:q.pin,col:q.c},{t:'j',h:'a'+(c+4),r:'-'}]);c+=7}
-    else if(q.k==='buz'){add('Aktif buzzer (D8)',[`Uzun bacak (+) d${c}, kısa bacak (−) d${c+3}`,`Arduino D8 → b${c}`,`Kablo: a${c+3} → üst − ray`],
-      [{t:'buz',c},{t:'aw',pin:'D8',col:c,row:'b'},{t:'j',h:'a'+(c+3),r:'-'}]);c+=6}
+      [{t:'btn',c},{t:'aw',pin:'D2',col:c,row:'b'},{t:'j',h:'j'+(c+2),r:'b-'}]);c+=4}
+    else if(q.k==='led'){add(`${q.l} LED (D${q.pin}, alt yarı)`,[`Arduino D${q.pin} → f${c}`,`LED uzun bacak (anot +) i${c}, kısa bacak (katot) i${c+1}`,`220 Ω direnç: j${c+1} → alt − ray`],
+      [{t:'aw',pin:'D'+q.pin,col:c,row:'f'},{t:'led',c,row:'i',pin:q.pin,col:q.c},{t:'res',h1:'j'+(c+1),rail:'b-',v:'220'}]);c+=3}
+    else if(q.k==='buz'){add('Aktif buzzer (D8, alt yarı)',[`Uzun bacak (+) g${c}, kısa bacak (−) g${c+3}`,`Arduino D8 → f${c}`,`Kablo: j${c+3} → alt − ray`],
+      [{t:'buz',c,row:'g'},{t:'aw',pin:'D8',col:c,row:'f'},{t:'j',h:'j'+(c+3),r:'b-'}]);c+=5}
     else if(q.k==='servo'){add('SG90 servo (alt yarı)',[`Servo kabloları: kahverengi j${c}, kırmızı j${c+1}, turuncu j${c+2}`,`Kablo: i${c} → alt − ray`,`Kablo: i${c+1} → alt + ray`,`Arduino D9 → h${c+2}`],
-      [{t:'servo',c},{t:'j',h:'i'+c,r:'b-'},{t:'j',h:'i'+(c+1),r:'b+'},{t:'aw',pin:'D9',col:c+2,row:'h'}]);c+=5}
+      [{t:'servo',c},{t:'j',h:'i'+c,r:'b-'},{t:'j',h:'i'+(c+1),r:'b+'},{t:'aw',pin:'D9',col:c+2,row:'h'}]);c+=4}
   });
-  G[0].lines.push(`Köprü: üst − ray → alt − ray (sütun ${c})`,`Köprü: üst + ray → alt + ray (sütun ${c+1})`);
-  G[0].items.push({t:'br',col:c,a:'-',b:'b-',k:'#222'},{t:'br',col:c+1,a:'+',b:'b+',k:'#d32f2f'});
-  return {groups:G,N:Math.min(63,c+4)};
+  if(c>29)throw new Error('30 sütuna sığmadı: '+p.t);
+  return {groups:G,N:30};
 }
 function drawBB(p,L){
   const N=L.N,W=hx(N)+30;let holes='',nums='',out='';
@@ -768,14 +768,16 @@ function drawBB(p,L){
       s+=`<line x1="${x}" y1="44" x2="${x}" y2="${y}" stroke="${k}" class="wr"/><circle cx="${x}" cy="${y}" r="3" fill="${k}"/>`}
     else if(it.t==='br'){const x=hx(it.col);s+=`<line x1="${x}" y1="${RAIL[it.a]}" x2="${x}" y2="${RAIL[it.b]}" stroke="${it.k}" class="wr"/><circle cx="${x}" cy="${RAIL[it.a]}" r="3" fill="${it.k}"/><circle cx="${x}" cy="${RAIL[it.b]}" r="3" fill="${it.k}"/>`}
     else if(it.t==='j'){const [r,c]=pc(it.h),x=hx(c),k=it.r.includes('+')?'#d32f2f':'#222';s+=`<line x1="${x}" y1="${HY(r)}" x2="${x}" y2="${RAIL[it.r]}" stroke="${k}" class="wr"/><circle cx="${x}" cy="${HY(r)}" r="3" fill="${k}"/><circle cx="${x}" cy="${RAIL[it.r]}" r="3" fill="${k}"/>`}
+    else if(it.t==='res'&&it.rail){const [r1,c1]=pc(it.h1),x=hx(c1),y1=HY(r1),y2=RAIL[it.rail],m=(y1+y2)/2;
+      s+=`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#9aa5a6" stroke-width="2"/><circle cx="${x}" cy="${y1}" r="2.6" fill="#9aa5a6"/><circle cx="${x}" cy="${y2}" r="2.6" fill="#9aa5a6"/><rect x="${x-4.5}" y="${m-13}" width="9" height="26" rx="4" fill="#dcc79c" stroke="#8c7655"/>${['#c0392b','#c0392b','#6b4226','#c9a227'].map((b,i)=>`<rect x="${x-4.5}" y="${m-8+i*5}" width="9" height="2.6" fill="${b}"/>`).join('')}`}
     else if(it.t==='res'){const [r1,c1]=pc(it.h1),[,c2]=pc(it.h2),x1=hx(c1),x2=hx(c2),y=HY(r1),m=(x1+x2)/2;
       s+=`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#9aa5a6" stroke-width="2"/><circle cx="${x1}" cy="${y}" r="2.6" fill="#9aa5a6"/><circle cx="${x2}" cy="${y}" r="2.6" fill="#9aa5a6"/><rect x="${m-13}" y="${y-4.5}" width="26" height="9" rx="4" fill="#dcc79c" stroke="#8c7655"/>${(it.v==='220'?['#c0392b','#c0392b','#6b4226']:['#6b4226','#111','#e67e22']).map((b,i)=>`<rect x="${m-8+i*5}" y="${y-4.5}" width="2.6" height="9" fill="${b}"/>`).join('')}<rect x="${m+7}" y="${y-4.5}" width="2.6" height="9" fill="#c9a227"/>`}
-    else if(it.t==='led'){const xa=hx(it.c),xk=hx(it.c+1),y=HY('e'),m=(xa+xk)/2;
-      s+=`<line x1="${xa}" y1="${y}" x2="${m-3}" y2="201" stroke="#9aa5a6" stroke-width="2"/><line x1="${xk}" y1="${y}" x2="${m+3}" y2="201" stroke="#9aa5a6" stroke-width="2"/><circle data-g="${it.pin}" cx="${m}" cy="201" r="16" fill="${it.col}" opacity="0" filter="url(#bb2)"/><circle data-l="${it.pin}" cx="${m}" cy="201" r="9" fill="${it.col}" stroke="rgba(0,0,0,.4)" opacity=".28"/><text x="${xa-7}" y="${y-5}" class="pm">+</text>`}
+    else if(it.t==='led'){const xa=hx(it.c),xk=hx(it.c+1),y=HY(it.row||'e'),m=(xa+xk)/2,by=(it.row||'e')==='e'?201:y-21;
+      s+=`<line x1="${xa}" y1="${y}" x2="${m-3}" y2="${by}" stroke="#9aa5a6" stroke-width="2"/><line x1="${xk}" y1="${y}" x2="${m+3}" y2="${by}" stroke="#9aa5a6" stroke-width="2"/><circle data-g="${it.pin}" cx="${m}" cy="${by}" r="16" fill="${it.col}" opacity="0" filter="url(#bb2)"/><circle data-l="${it.pin}" cx="${m}" cy="${by}" r="9" fill="${it.col}" stroke="rgba(0,0,0,.4)" opacity=".28"/><text x="${xa-7}" y="${y-5}" class="pm">+</text>`}
     else if(it.t==='btn'){const x1=hx(it.c),x2=hx(it.c+2);s+=`<g data-btn class="sb"><rect x="${x1-6}" y="${HY('e')-6}" width="${x2-x1+12}" height="${HY('f')-HY('e')+12}" rx="3" fill="#2b3132"/><circle data-cap cx="${(x1+x2)/2}" cy="201" r="9" fill="#e8730c"/>${[[x1,'e'],[x2,'e'],[x1,'f'],[x2,'f']].map(([xx,r])=>`<circle cx="${xx}" cy="${HY(r)}" r="2.4" fill="#c9ced0"/>`).join('')}</g>`}
     else if(it.t==='pot'){const x1=hx(it.c),x2=hx(it.c+2),m=(x1+x2)/2;s+=`<rect x="${x1-9}" y="${HY('e')+4}" width="${x2-x1+18}" height="44" rx="5" fill="#2f63c4"/><g data-knob style="transform-origin:${m}px ${HY('e')+26}px"><circle cx="${m}" cy="${HY('e')+26}" r="12" fill="#e9eef0"/><rect x="${m-1.5}" y="${HY('e')+15}" width="3" height="10" fill="#2f63c4"/></g>${[0,1,2].map(i=>`<circle cx="${hx(it.c+i)}" cy="${HY('e')}" r="2.6" fill="#c9ced0"/>`).join('')}`}
     else if(it.t==='ldr'){const x1=hx(it.c),x2=hx(it.c+2),m=(x1+x2)/2,y=HY('d');s+=`<circle data-sun cx="${m}" cy="203" r="26" fill="#ffd94a" filter="url(#bb2)" opacity=".3"/><line x1="${x1}" y1="${y}" x2="${m-4}" y2="200" stroke="#9aa5a6" stroke-width="2"/><line x1="${x2}" y1="${y}" x2="${m+4}" y2="200" stroke="#9aa5a6" stroke-width="2"/><circle cx="${x1}" cy="${y}" r="2.6" fill="#9aa5a6"/><circle cx="${x2}" cy="${y}" r="2.6" fill="#9aa5a6"/><circle cx="${m}" cy="203" r="10" fill="#d8a96f" stroke="#8a5a2b"/><path d="M${m-6},199h12v3.5h-12v3.5h12" fill="none" stroke="#9b2d1f" stroke-width="1.6"/>`}
-    else if(it.t==='buz'){const x1=hx(it.c),x2=hx(it.c+3),m=(x1+x2)/2;s+=`<line x1="${x1}" y1="${HY('d')}" x2="${x1}" y2="${HY('e')+6}" stroke="#9aa5a6" stroke-width="2"/><line x1="${x2}" y1="${HY('d')}" x2="${x2}" y2="${HY('e')+6}" stroke="#9aa5a6" stroke-width="2"/><circle cx="${m}" cy="${HY('f')+4}" r="22" fill="#1d2122"/><circle cx="${m}" cy="${HY('f')+4}" r="5" fill="#3a4142"/><circle cx="${x1}" cy="${HY('d')}" r="2.6" fill="#c9ced0"/><circle cx="${x2}" cy="${HY('d')}" r="2.6" fill="#c9ced0"/><text x="${x1-7}" y="${HY('d')-5}" class="pm">+</text><g data-waves opacity="0" stroke="#e8730c" stroke-width="2.5" fill="none"><path d="M${m+27},${HY('f')-8}a16,16 0 0 1 0,24"/><path d="M${m+34},${HY('f')-15}a26,26 0 0 1 0,38"/></g>`}
+    else if(it.t==='buz'){const x1=hx(it.c),x2=hx(it.c+3),m=(x1+x2)/2,ly=HY(it.row||'d'),cy=HY('e')-6;s+=`<line x1="${x1}" y1="${ly}" x2="${x1}" y2="${cy+12}" stroke="#9aa5a6" stroke-width="2"/><line x1="${x2}" y1="${ly}" x2="${x2}" y2="${cy+12}" stroke="#9aa5a6" stroke-width="2"/><circle cx="${m}" cy="${cy}" r="21" fill="#1d2122"/><circle cx="${m}" cy="${cy}" r="5" fill="#3a4142"/><circle cx="${x1}" cy="${ly}" r="2.6" fill="#c9ced0"/><circle cx="${x2}" cy="${ly}" r="2.6" fill="#c9ced0"/><text x="${x1-7}" y="${ly+12}" class="pm">+</text><g data-waves opacity="0" stroke="#e8730c" stroke-width="2.5" fill="none"><path d="M${m+26},${cy-12}a16,16 0 0 1 0,24"/><path d="M${m+33},${cy-19}a26,26 0 0 1 0,38"/></g>`}
     else if(it.t==='servo'){const x=[0,1,2].map(i=>hx(it.c+i)),cols=['#7a4a2a','#d32f2f','#f08c1a'],sx=x[0]-12,sy=338;
       s+=x.map((xx,i)=>`<line x1="${xx}" y1="${HY('j')}" x2="${xx}" y2="${sy}" stroke="${cols[i]}" stroke-width="3"/><circle cx="${xx}" cy="${HY('j')}" r="3" fill="${cols[i]}"/>`).join('')+`<rect x="${sx}" y="${sy}" width="96" height="40" rx="5" fill="#2f63c4"/><text x="${sx+24}" y="${sy+25}" class="svl">SG90</text><g data-arm data-dir="bb" style="transform-origin:${sx+70}px ${sy+20}px;transition:transform .35s"><rect x="${sx+70}" y="${sy+16}" width="34" height="8" rx="4" fill="#f4f4f4" stroke="#999"/></g><circle cx="${sx+70}" cy="${sy+20}" r="6" fill="#f4f4f4" stroke="#999"/>`}
   });out+=`<g data-grp="${gi}">${s}</g>`});
@@ -785,7 +787,7 @@ function drawBB(p,L){
   <style>.hl{fill:#bdb8a8}.cn{font:9.5px "JetBrains Mono","DejaVu Sans Mono",monospace;fill:#6d6a5f;text-anchor:middle}.rn{font:700 13px sans-serif;text-anchor:middle}.wr{stroke-width:3.4;stroke-linecap:round}.pn{font:700 10px "JetBrains Mono","DejaVu Sans Mono",monospace;fill:#10201f;text-anchor:middle}.pm{font:700 11px sans-serif;fill:#d32f2f;text-anchor:middle}.svl{font:600 11px "IBM Plex Sans",sans-serif;fill:#fff;text-anchor:middle}.sb{cursor:pointer}svg.f [data-grp]{opacity:.15;transition:opacity .2s}svg.f [data-grp].on{opacity:1}</style>
   <rect width="100%" height="392" fill="var(--bg)"/>
   <rect x="6" y="6" width="${W+4}" height="40" rx="8" fill="#00838a"/>
-  <rect x="14" y="80" width="${W-8}" height="244" rx="10" fill="#f1efe8" stroke="#cfcab9"/><text x="16" y="342" style="font:12px 'IBM Plex Sans',sans-serif;fill:var(--mute)">Sarı etiketler: Arduino UNO pinleri · sağdaki boş sütunlar (… 63) çizilmedi</text><rect x="${hx(1)-6}" y="${(ROW.e+ROW.f)/2-4}" width="${hx(N)-hx(1)+12}" height="8" rx="3" fill="#dcd8cb"/>
+  <rect x="14" y="80" width="${W-8}" height="244" rx="10" fill="#f1efe8" stroke="#cfcab9"/><text x="16" y="342" style="font:12px 'IBM Plex Sans',sans-serif;fill:var(--mute)">Sarı etiketler = Arduino pinleri · 30 sütuna sığar</text><rect x="${hx(1)-6}" y="${(ROW.e+ROW.f)/2-4}" width="${hx(N)-hx(1)+12}" height="8" rx="3" fill="#dcd8cb"/>
   ${rails}${holes}${nums}${hdr}${out}</svg>`;
 }
 let view='bb',hiOn=null;
@@ -820,7 +822,7 @@ function load(){
   $('doc').innerHTML=`<h2>${cur.t}. ${cur.tr} <span style="color:var(--mute);font-weight:400">(${cur.name})</span></h2><p class="goal">${esc(cur.goal)}</p>
   <h3>İstenen davranış</h3><ul>${cur.beh.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>
   <h3>Bağlantılar</h3><div class="scroll"><table><thead><tr><th>Parça</th><th>Bağlantı</th></tr></thead><tbody>${cur.parts.map(q=>{const c=q.k==='led'?[`${q.l} LED`,`D${q.pin} → 220 Ω → LED uzun bacak (anot); kısa bacak (katot) → GND.`]:conn[q.k];return `<tr><td>${esc(c[0])}</td><td>${esc(c[1])}</td></tr>`}).join('')}</tbody></table></div>
-  <h3>Breadboard yerleşimi</h3><p class="tip" style="margin-top:0">Bir adıma dokun: çizimde o parça vurgulanır. Sütunlar (1-63) ve satırlar (a-j) breadboard'un kenarında yazar; senin breadboard'unda harfler ters sırada olabilir, önemli olan aynı sütun ve ortadaki boşluğun aynı tarafı.</p>
+  <h3>Breadboard yerleşimi</h3><p class="tip" style="margin-top:0">Bir adıma dokun: çizimde o parça vurgulanır. Yerleşim 1-30. sütunlara sığar: yarım (400 delik) ve tam (830 delik) breadboard'da aynı delikler. Harfler senin breadboard'unda ters sırada olabilir; önemli olan aynı sütun ve ortadaki boşluğun aynı tarafı. LED'in 220 Ω direnci katot (kısa bacak) tarafında: seri bağlı olduğu için kılavuzdaki anot tarafıyla aynı şey, daha az yer kaplar.</p>
   <ol class="place">${L.groups.map((g,i)=>`<li><button type="button" data-grp="${i}"><b>${esc(g.name)}</b>${g.lines.map(x=>`<span>${esc(x)}</span>`).join('')}</button></li>`).join('')}</ol>
   <h3>Kod</h3>${cbox(cur.code,0)}<p class="tip">ID satırındaki numarayı ve değerleri sınav kartındakilerle değiştir.</p>
   <h3>Kontrol adımları</h3><ol class="steps">${cur.steps.map((s,i)=>`<li><input type="checkbox" id="s${i}" aria-label="Adım ${i+1}"><label for="s${i}"><b>${i+1}.</b> ${esc(s)}</label></li>`).join('')}</ol>
