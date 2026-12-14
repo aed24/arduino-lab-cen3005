@@ -45,11 +45,11 @@ Anahtar sadece sunucuda durur; tarayıcıya gönderilmez. Kotalar bellekte tutul
 
 ## Breadboard düzeni
 
-Sitede 30'luk (400 delik) ve 60'lık (830 delik) seçenekleri var; seçimin tarayıcıda hatırlanır. Üst rayda + kenarda, − içte.
+Sitede 30'luk (400 delik) ve 60'lık (830 delik) seçenekleri var; seçimin tarayıcıda hatırlanır. Üst rayda + kenarda, − içte. Raylarda delikler 5'erli gruplu: 6, 12, 18… sütunlarında ray deliği yok, kabloyu yanındaki en yakın deliğe tak.
 
 **30'luk:**
 
-- Arduino 5V → üst + ray (sütun 1), GND → üst − ray (sütun 3); sütun 29 ve 30'da üst rayları alt raylara iki kısa kabloyla köprüle.
+- Arduino 5V → üst + ray (sütun 1), GND → üst − ray (sütun 3); sütun 28 ve 29'da üst rayları alt raylara iki kısa kabloyla köprüle.
 - **Üst yarı (a-e):** pot ya da LDR. Arduino kabloları **b** satırına, raya giden kısa kablolar **a** satırından.
 - **Buton** ortadaki boşluğun üstünde (`e`/`f`); D2 bir köşeye, GND **çapraz** köşeye — hangi yönde takılırsa takılsın çalışır.
 - **Alt yarı (f-j):** çıkışlar. LED: `Dx → f`, uzun bacak aynı sütunda `i`, kısa bacak yan sütunda `i`, 220 Ω direnç oradan (`j`) alt − raya. Buzzer ve servo da alt yarıda.

@@ -734,6 +734,8 @@ function draw(p){
 /* ---------- breadboard yerleşimi ---------- */
 const BP=13,BX=44,ROW={a:134,b:147,c:160,d:173,e:186,f:216,g:229,h:242,i:255,j:268},RAIL={'+':96,'-':109,'b+':295,'b-':308};
 const hx=c=>BX+(c-1)*BP,HY=r=>ROW[r];
+// raylarda delikler 5'erli gruplu: 6, 12, 18... sütunları boş; oraya denk gelen kablo bir soldaki deliğe girer
+const RH=c=>c%6!==0,rc=c=>RH(c)?c:c-1;
 const pc=h=>[h[0],+h.slice(1)];
 const PINC={'5V':'#d32f2f',GND:'#222',A0:'#00979d',D2:'#e8730c',D5:'#f2a900',D6:'#2f7fe0',D7:'#8e44c9',D8:'#c2185b',D9:'#f08c1a'};
 function layout(p,size){
@@ -757,19 +759,19 @@ function layout(p,size){
         [{t:'buz',c,row:'d'},{t:'aw',pin:'D8',col:c,row:'b'},{t:'j',h:'a'+(c+3),r:'-'}]);c+=5}
       else{add('Aktif buzzer (D8, alt yarı)',[`Uzun bacak (+) g${c}, kısa bacak (−) g${c+3}`,`Arduino D8 → f${c}`,`Kablo: j${c+3} → alt − ray`],
         [{t:'buz',c,row:'g'},{t:'aw',pin:'D8',col:c,row:'f'},{t:'j',h:'j'+(c+3),r:'b-'}]);c+=5}}
-    else if(q.k==='servo'){add('SG90 servo (alt yarı)',[`Servo kabloları: kahverengi j${c}, kırmızı j${c+1}, turuncu j${c+2}`,`Kablo: i${c} → alt − ray`,`Kablo: i${c+1} → alt + ray`,`Arduino D9 → h${c+2}`],
+    else if(q.k==='servo'){if(!RH(c+1))c++;add('SG90 servo (alt yarı)',[`Servo kabloları: kahverengi j${c}, kırmızı j${c+1}, turuncu j${c+2}`,`Kablo: i${c} → alt − ray`,`Kablo: i${c+1} → alt + ray`,`Arduino D9 → h${c+2}`],
       [{t:'servo',c},{t:'j',h:'i'+c,r:'b-'},{t:'j',h:'i'+(c+1),r:'b+'},{t:'aw',pin:'D9',col:c+2,row:'h'}]);c+=4}
   });
-  const N=wide?63:30,b1=wide?c:29;
-  if(b1+1>N)throw new Error(`${p.t}: ${N} sütuna sığmadı`);
-  G[0].lines.push(`Köprü: üst − ray → alt − ray (sütun ${b1})`,`Köprü: üst + ray → alt + ray (sütun ${b1+1})`);
-  G[0].items.push({t:'br',col:b1,a:'-',b:'b-',k:'#222'},{t:'br',col:b1+1,a:'+',b:'b+',k:'#d32f2f'});
+  const N=wide?63:30,nx=c=>RH(c)?c:c+1,b1=wide?nx(c):28,b2=nx(b1+1);
+  if(b2>N)throw new Error(`${p.t}: ${N} sütuna sığmadı`);
+  G[0].lines.push(`Köprü: üst − ray → alt − ray (sütun ${b1})`,`Köprü: üst + ray → alt + ray (sütun ${b2})`);
+  G[0].items.push({t:'br',col:b1,a:'-',b:'b-',k:'#222'},{t:'br',col:b2,a:'+',b:'b+',k:'#d32f2f'});
   return {groups:G,N,last:c};
 }
 function drawBB(p,L){
   const N=L.N,W=hx(N)+30;let holes='',nums='',out='';
   for(let c=1;c<=N;c++){const x=hx(c);for(const r in ROW)holes+=`<rect x="${x-2.5}" y="${ROW[r]-2.5}" width="5" height="5" rx="1" class="hl"/>`;
-    for(const r in RAIL)holes+=`<rect x="${x-2.5}" y="${RAIL[r]-2.5}" width="5" height="5" rx="1" class="hl"/>`;
+    if(RH(c))for(const r in RAIL)holes+=`<rect x="${x-2.5}" y="${RAIL[r]-2.5}" width="5" height="5" rx="1" class="hl"/>`;
     if(c===1||c%5===0)nums+=`<text x="${x}" y="125" class="cn">${c}</text><text x="${x}" y="284" class="cn">${c}</text>`}
   for(const r in ROW)nums+=`<text x="30" y="${ROW[r]+3.5}" class="cn">${r}</text><text x="${hx(N)+14}" y="${ROW[r]+3.5}" class="cn">${r}</text>`;
   const rl=(y,k,t)=>`<line x1="${hx(1)-6}" y1="${y}" x2="${hx(N)+6}" y2="${y}" stroke="${k}" stroke-width="1.4" opacity=".7"/><text x="30" y="${y+4}" class="rn" fill="${k}">${t}</text>`;
@@ -779,9 +781,9 @@ function drawBB(p,L){
     if(it.t==='aw'){const x=hx(it.col),y=it.rail?RAIL[it.rail]:HY(it.row),k=PINC[it.pin];pins.push({x,pin:it.pin});
       s+=`<line x1="${x}" y1="44" x2="${x}" y2="${y}" stroke="${k}" class="wr"/><circle cx="${x}" cy="${y}" r="3" fill="${k}"/>`}
     else if(it.t==='br'){const x=hx(it.col);s+=`<line x1="${x}" y1="${RAIL[it.a]}" x2="${x}" y2="${RAIL[it.b]}" stroke="${it.k}" class="wr"/><circle cx="${x}" cy="${RAIL[it.a]}" r="3" fill="${it.k}"/><circle cx="${x}" cy="${RAIL[it.b]}" r="3" fill="${it.k}"/>`}
-    else if(it.t==='j'){const [r,c]=pc(it.h),x=hx(c),k=it.r.includes('+')?'#d32f2f':'#222';s+=`<line x1="${x}" y1="${HY(r)}" x2="${x}" y2="${RAIL[it.r]}" stroke="${k}" class="wr"/><circle cx="${x}" cy="${HY(r)}" r="3" fill="${k}"/><circle cx="${x}" cy="${RAIL[it.r]}" r="3" fill="${k}"/>`}
-    else if(it.t==='res'&&it.rail){const [r1,c1]=pc(it.h1),x=hx(c1),y1=HY(r1),y2=RAIL[it.rail],m=(y1+y2)/2;
-      s+=`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#9aa5a6" stroke-width="2"/><circle cx="${x}" cy="${y1}" r="2.6" fill="#9aa5a6"/><circle cx="${x}" cy="${y2}" r="2.6" fill="#9aa5a6"/><rect x="${x-4.5}" y="${m-13}" width="9" height="26" rx="4" fill="#dcc79c" stroke="#8c7655"/>${['#c0392b','#c0392b','#6b4226','#c9a227'].map((b,i)=>`<rect x="${x-4.5}" y="${m-8+i*5}" width="9" height="2.6" fill="${b}"/>`).join('')}`}
+    else if(it.t==='j'){const [r,c]=pc(it.h),x=hx(c),xr=hx(rc(c)),k=it.r.includes('+')?'#d32f2f':'#222';s+=`<line x1="${x}" y1="${HY(r)}" x2="${xr}" y2="${RAIL[it.r]}" stroke="${k}" class="wr"/><circle cx="${x}" cy="${HY(r)}" r="3" fill="${k}"/><circle cx="${xr}" cy="${RAIL[it.r]}" r="3" fill="${k}"/>`}
+    else if(it.t==='res'&&it.rail){const [r1,c1]=pc(it.h1),x1=hx(c1),x2=hx(rc(c1)),x=(x1+x2)/2,y1=HY(r1),y2=RAIL[it.rail],m=(y1+y2)/2,ang=Math.atan2(x1-x2,y2-y1)*180/Math.PI;
+      s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#9aa5a6" stroke-width="2"/><circle cx="${x1}" cy="${y1}" r="2.6" fill="#9aa5a6"/><circle cx="${x2}" cy="${y2}" r="2.6" fill="#9aa5a6"/><g transform="rotate(${ang} ${x} ${m})"><rect x="${x-4.5}" y="${m-13}" width="9" height="26" rx="4" fill="#dcc79c" stroke="#8c7655"/>${['#c0392b','#c0392b','#6b4226','#c9a227'].map((b,i)=>`<rect x="${x-4.5}" y="${m-8+i*5}" width="9" height="2.6" fill="${b}"/>`).join('')}</g>`}
     else if(it.t==='res'){const [r1,c1]=pc(it.h1),[,c2]=pc(it.h2),x1=hx(c1),x2=hx(c2),y=HY(r1),m=(x1+x2)/2;
       s+=`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#9aa5a6" stroke-width="2"/><circle cx="${x1}" cy="${y}" r="2.6" fill="#9aa5a6"/><circle cx="${x2}" cy="${y}" r="2.6" fill="#9aa5a6"/><rect x="${m-13}" y="${y-4.5}" width="26" height="9" rx="4" fill="#dcc79c" stroke="#8c7655"/>${(it.v==='220'?['#c0392b','#c0392b','#6b4226']:['#6b4226','#111','#e67e22']).map((b,i)=>`<rect x="${m-8+i*5}" y="${y-4.5}" width="2.6" height="9" fill="${b}"/>`).join('')}<rect x="${m+7}" y="${y-4.5}" width="2.6" height="9" fill="#c9a227"/>`}
     else if(it.t==='led'){const xa=hx(it.c),xk=hx(it.c+1),y=HY(it.row||'e'),m=(xa+xk)/2,by=(it.row||'e')==='e'?201:y-21;
@@ -835,7 +837,7 @@ function load(){
   $('doc').innerHTML=`<h2>${cur.t}. ${cur.tr} <span style="color:var(--mute);font-weight:400">(${cur.name})</span></h2><p class="goal">${esc(cur.goal)}</p>
   <h3>İstenen davranış</h3><ul>${cur.beh.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>
   <h3>Bağlantılar</h3><div class="scroll"><table><thead><tr><th>Parça</th><th>Bağlantı</th></tr></thead><tbody>${cur.parts.map(q=>{const c=q.k==='led'?[`${q.l} LED`,`D${q.pin} → 220 Ω → LED uzun bacak (anot); kısa bacak (katot) → GND.`]:conn[q.k];return `<tr><td>${esc(c[0])}</td><td>${esc(c[1])}</td></tr>`}).join('')}</tbody></table></div>
-  <h3>Breadboard yerleşimi</h3><p class="tip" style="margin-top:0">Bir adıma dokun: çizimde o parça vurgulanır. ${bbSize==='30'?"30'luk yerleşim: girişler üst yarıda, çıkışlar alt yarıda. LED'in 220 Ω direnci katot (kısa bacak) tarafında; seri bağlı olduğu için kılavuzdaki anot tarafıyla aynı şey, daha az yer kaplar.":"60'lık yerleşim kılavuzla birebir: D pini → 220 Ω → LED uzun bacak."} Harfler senin breadboard'unda ters sırada olabilir; önemli olan aynı sütun ve ortadaki boşluğun aynı tarafı. Ray: o hizadaki en yakın delik.</p>
+  <h3>Breadboard yerleşimi</h3><p class="tip" style="margin-top:0">Bir adıma dokun: çizimde o parça vurgulanır. Raylarda delikler 5'erli gruplu (6, 12, 18… sütunları boş); kabloyu en yakın ray deliğine tak. ${bbSize==='30'?"30'luk yerleşim: girişler üst yarıda, çıkışlar alt yarıda. LED'in 220 Ω direnci katot (kısa bacak) tarafında; seri bağlı olduğu için kılavuzdaki anot tarafıyla aynı şey, daha az yer kaplar.":"60'lık yerleşim kılavuzla birebir: D pini → 220 Ω → LED uzun bacak."} Harfler senin breadboard'unda ters sırada olabilir; önemli olan aynı sütun ve ortadaki boşluğun aynı tarafı. Ray: o hizadaki en yakın delik.</p>
   <ol class="place">${L.groups.map((g,i)=>`<li><button type="button" data-grp="${i}"><b>${esc(g.name)}</b>${g.lines.map(x=>`<span>${esc(x)}</span>`).join('')}</button></li>`).join('')}</ol>
   <h3>Kod</h3>${cbox(cur.code,0)}<p class="tip">ID satırındaki numarayı ve değerleri sınav kartındakilerle değiştir.</p>
   <h3>Kontrol adımları</h3><ol class="steps">${cur.steps.map((s,i)=>`<li><input type="checkbox" id="s${i}" aria-label="Adım ${i+1}"><label for="s${i}"><b>${i+1}.</b> ${esc(s)}</label></li>`).join('')}</ol>

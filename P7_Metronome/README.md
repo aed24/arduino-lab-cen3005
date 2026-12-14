@@ -30,8 +30,8 @@ Girişler üst yarıda, çıkışlar alt yarıda. LED'in 220 Ω direnci katot ta
 
 - [ ] Arduino 5V → üst + ray (sütun 1)
 - [ ] Arduino GND → üst − ray (sütun 3)
-- [ ] Köprü: üst − ray → alt − ray (sütun 29)
-- [ ] Köprü: üst + ray → alt + ray (sütun 30)
+- [ ] Köprü: üst − ray → alt − ray (sütun 28)
+- [ ] Köprü: üst + ray → alt + ray (sütun 29)
 
 **Potansiyometre (üst yarı, bacaklar arası 1 delik boş)**
 
@@ -73,7 +73,7 @@ Kılavuzla birebir: D pini → 220 Ω → LED uzun bacak.
 - [ ] Arduino 5V → üst + ray (sütun 1)
 - [ ] Arduino GND → üst − ray (sütun 3)
 - [ ] Köprü: üst − ray → alt − ray (sütun 35)
-- [ ] Köprü: üst + ray → alt + ray (sütun 36)
+- [ ] Köprü: üst + ray → alt + ray (sütun 37)
 
 **Potansiyometre (üst yarı, bacaklar arası 1 delik boş)**
 

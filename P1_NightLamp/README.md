@@ -31,8 +31,8 @@ Girişler üst yarıda, çıkışlar alt yarıda. LED'in 220 Ω direnci katot ta
 
 - [ ] Arduino 5V → üst + ray (sütun 1)
 - [ ] Arduino GND → üst − ray (sütun 3)
-- [ ] Köprü: üst − ray → alt − ray (sütun 29)
-- [ ] Köprü: üst + ray → alt + ray (sütun 30)
+- [ ] Köprü: üst − ray → alt − ray (sütun 28)
+- [ ] Köprü: üst + ray → alt + ray (sütun 29)
 
 **LDR + 10 kΩ (gerilim bölücü, üst yarı)**
 

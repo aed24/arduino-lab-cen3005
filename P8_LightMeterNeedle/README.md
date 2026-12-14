@@ -30,8 +30,8 @@ Girişler üst yarıda, çıkışlar alt yarıda. LED'in 220 Ω direnci katot ta
 
 - [ ] Arduino 5V → üst + ray (sütun 1)
 - [ ] Arduino GND → üst − ray (sütun 3)
-- [ ] Köprü: üst − ray → alt − ray (sütun 29)
-- [ ] Köprü: üst + ray → alt + ray (sütun 30)
+- [ ] Köprü: üst − ray → alt − ray (sütun 28)
+- [ ] Köprü: üst + ray → alt + ray (sütun 29)
 
 **LDR + 10 kΩ (gerilim bölücü, üst yarı)**
 
@@ -61,10 +61,10 @@ Girişler üst yarıda, çıkışlar alt yarıda. LED'in 220 Ω direnci katot ta
 
 **SG90 servo (alt yarı)**
 
-- [ ] Servo kabloları: kahverengi j23, kırmızı j24, turuncu j25
-- [ ] Kablo: i23 → alt − ray
-- [ ] Kablo: i24 → alt + ray
-- [ ] Arduino D9 → h25
+- [ ] Servo kabloları: kahverengi j24, kırmızı j25, turuncu j26
+- [ ] Kablo: i24 → alt − ray
+- [ ] Kablo: i25 → alt + ray
+- [ ] Arduino D9 → h26
 
 ### 60'lık breadboard (830 delik)
 
@@ -74,8 +74,8 @@ Kılavuzla birebir: D pini → 220 Ω → LED uzun bacak.
 
 - [ ] Arduino 5V → üst + ray (sütun 1)
 - [ ] Arduino GND → üst − ray (sütun 3)
-- [ ] Köprü: üst − ray → alt − ray (sütun 36)
-- [ ] Köprü: üst + ray → alt + ray (sütun 37)
+- [ ] Köprü: üst − ray → alt − ray (sütun 37)
+- [ ] Köprü: üst + ray → alt + ray (sütun 38)
 
 **LDR + 10 kΩ (gerilim bölücü, üst yarı)**
 
