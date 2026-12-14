@@ -1,0 +1,9 @@
+{
+  "name": "arduino-lab-cen3005",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CEN3005 Arduino lab sitesi: projeler, temel kodlar ve Claude soru kutusu",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" }
+}

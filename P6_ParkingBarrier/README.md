@@ -20,7 +20,11 @@ Servo ile bariyer: buton açar, potla ayarlanan süre sonra kendi kendine kapan�
 
 ## Breadboard yerleşimi (delik delik)
 
-Yerleşim 1-30. sütunlara sığar: yarım (400 delik, 30 sütun) ve tam (830 delik) breadboard'da aynı delikler. Satır harfleri breadboard'unda ters sırada olabilir; önemli olan aynı sütun ve ortadaki boşluğun aynı tarafı. Ray: aynı hizadaki en yakın delik. LED'in 220 Ω direnci katot tarafında: seri bağlı olduğu için kılavuzdaki anot tarafıyla aynı şey.
+Satır harfleri breadboard'unda ters sırada olabilir; önemli olan aynı sütun ve ortadaki boşluğun aynı tarafı. Üst rayda + kenarda, − içte. Ray: aynı hizadaki en yakın delik.
+
+### 30'luk breadboard (400 delik)
+
+Girişler üst yarıda, çıkışlar alt yarıda. LED'in 220 Ω direnci katot tarafında: seri bağlı olduğu için kılavuzdaki anot tarafıyla aynı şey.
 
 **Güç ve ray köprüleri**
 
@@ -60,6 +64,51 @@ Yerleşim 1-30. sütunlara sığar: yarım (400 delik, 30 sütun) ve tam (830 de
 - [ ] Kablo: i21 → alt − ray
 - [ ] Kablo: i22 → alt + ray
 - [ ] Arduino D9 → h23
+
+### 60'lık breadboard (830 delik)
+
+Kılavuzla birebir: D pini → 220 Ω → LED uzun bacak.
+
+**Güç ve ray köprüleri**
+
+- [ ] Arduino 5V → üst + ray (sütun 1)
+- [ ] Arduino GND → üst − ray (sütun 3)
+- [ ] Köprü: üst − ray → alt − ray (sütun 34)
+- [ ] Köprü: üst + ray → alt + ray (sütun 35)
+
+**Potansiyometre (üst yarı, bacaklar arası 1 delik boş)**
+
+- [ ] Bacaklar: e5, e7 (orta = wiper), e9
+- [ ] Kablo: a5 → üst + ray
+- [ ] Arduino A0 → b7
+- [ ] Kablo: a9 → üst − ray
+
+**Buton (ortadaki boşluğun üstünde)**
+
+- [ ] Bacaklar: e11, e13, f11, f13
+- [ ] Arduino D2 → b11
+- [ ] Kablo: j13 → alt − ray (çapraz bacak = GND)
+
+**Yeşil LED (D5)**
+
+- [ ] Arduino D5 → b16
+- [ ] 220 Ω direnç: d16 – d20
+- [ ] LED uzun bacak (anot +) e20, kısa bacak (katot) e21
+- [ ] Kablo: a21 → üst − ray
+
+**Kırmızı LED (D6)**
+
+- [ ] Arduino D6 → b23
+- [ ] 220 Ω direnç: d23 – d27
+- [ ] LED uzun bacak (anot +) e27, kısa bacak (katot) e28
+- [ ] Kablo: a28 → üst − ray
+
+**SG90 servo (alt yarı)**
+
+- [ ] Servo kabloları: kahverengi j30, kırmızı j31, turuncu j32
+- [ ] Kablo: i30 → alt − ray
+- [ ] Kablo: i31 → alt + ray
+- [ ] Arduino D9 → h32
 
 ## Kod
 

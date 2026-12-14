@@ -36,6 +36,8 @@ header p{margin:8px 0 18px;max-width:68ch;color:#d6f1f2}
 .tabs a[aria-current=page]{background:#fff;color:#00585c}
 .tabs a[aria-current=page] small{color:#3d6e70}
 </style>
+<style>.site{background:#00585c;color:#fff}.site .in{max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:8px max(4vw,16px)}.site b{font-size:17px;margin-right:auto}.site a{color:#fff;text-decoration:none;font-weight:600;font-size:15px;min-height:40px;display:flex;align-items:center;padding:0 6px;border-bottom:2px solid transparent}.site a[aria-current=page]{border-bottom-color:#ffd166}.site a[hidden]{display:none}</style>
+<nav class="site" aria-label="Site"><div class="in"><b>Arduino Lab</b><a href="index.html" aria-current="page">Projeler</a><a href="temel.html">Temel kodlar</a><a id="pdfLink" href="Arduino-Lab-Calisma-Kitapcigi.pdf" hidden>Kitapçık (PDF)</a></div></nav>
 <header class="band"><div class="in">
 <h1>Arduino Lab: 8 proje, çalışan devre ve kod</h1>
 <p>CEN3005 kılavuzundaki her projenin bağlantı şeması, tam kodu, kontrol adımları ve “Try this” çözümleri. Soldaki devre canlı: potansiyometreyi/ışığı kaydır, butona bas, çıkışların nasıl tepki verdiğini gör.</p>
@@ -57,6 +59,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--teal)}
 .press:active,.press.down{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
 .small{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:14px}
 .chk{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute);min-height:44px}
+.bbs{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}.bbs select{font:inherit;font-size:15px;min-height:40px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .vw{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.vw button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:14px;font-weight:600}.vw button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
 .note{margin-top:10px;font-weight:600;font-size:15px;min-height:1.5em}
 .mon{margin-top:10px;background:var(--code);color:#9fe7c4;border-radius:10px;padding:10px 12px;font:13px/1.5 "JetBrains Mono",monospace;height:132px;overflow:auto;white-space:pre-wrap}
@@ -101,7 +104,8 @@ details .cbox{padding:0 10px 10px}details p{margin:0 14px 10px;color:var(--mute)
 .tip{font-size:14px;color:var(--mute);margin-top:8px}
 @media(max-width:600px){td:first-child{white-space:normal}}
 </style>
-<article class="doc" id="doc" aria-live="polite"></article>
+<div><article class="doc" id="doc" aria-live="polite"></article>
+<section class="ask" id="ask" hidden aria-label="Asistana sor"></section></div>
 </div></main>
 
 <style>
@@ -732,27 +736,35 @@ const BP=13,BX=44,ROW={a:134,b:147,c:160,d:173,e:186,f:216,g:229,h:242,i:255,j:2
 const hx=c=>BX+(c-1)*BP,HY=r=>ROW[r];
 const pc=h=>[h[0],+h.slice(1)];
 const PINC={'5V':'#d32f2f',GND:'#222',A0:'#00979d',D2:'#e8730c',D5:'#f2a900',D6:'#2f7fe0',D7:'#8e44c9',D8:'#c2185b',D9:'#f08c1a'};
-function layout(p){
-  const G=[],add=(name,lines,items)=>G.push({name,lines,items});
-  add('Güç ve ray köprüleri',['Arduino 5V → üst + ray (sütun 1)','Arduino GND → üst − ray (sütun 3)','Köprü: üst − ray → alt − ray (sütun 29)','Köprü: üst + ray → alt + ray (sütun 30)'],
-    [{t:'aw',pin:'5V',col:1,rail:'+'},{t:'aw',pin:'GND',col:3,rail:'-'},{t:'br',col:29,a:'-',b:'b-',k:'#222'},{t:'br',col:30,a:'+',b:'b+',k:'#d32f2f'}]);
+function layout(p,size){
+  const wide=size==='63',G=[],add=(name,lines,items)=>G.push({name,lines,items});
+  add('Güç ve ray köprüleri',['Arduino 5V → üst + ray (sütun 1)','Arduino GND → üst − ray (sütun 3)'],[{t:'aw',pin:'5V',col:1,rail:'+'},{t:'aw',pin:'GND',col:3,rail:'-'}]);
   let c=5;
   p.parts.forEach(q=>{
-    if(q.k==='ldr'){add('LDR + 10 kΩ (gerilim bölücü, üst yarı)',[`LDR bacakları: d${c} ve d${c+2}`,`Kablo: a${c} → üst + ray`,`10 kΩ direnç: c${c+2} – c${c+5}`,`Kablo: a${c+5} → üst − ray`,`Arduino A0 → b${c+2} (LDR ile direncin birleştiği sütun)`],
-      [{t:'ldr',c},{t:'j',h:'a'+c,r:'+'},{t:'res',h1:'c'+(c+2),h2:'c'+(c+5),v:'10k'},{t:'j',h:'a'+(c+5),r:'-'},{t:'aw',pin:'A0',col:c+2,row:'b'}]);c+=7}
+    if(q.k==='ldr'){add('LDR + 10 kΩ (gerilim bölücü, üst yarı)',[`LDR bacakları: d${c} ve d${c+2}`,`Kablo: a${c} → üst + ray`,`10 kΩ direnç: c${c+2} – c${c+6}`,`Kablo: a${c+6} → üst − ray`,`Arduino A0 → b${c+2} (LDR ile direncin birleştiği sütun)`],
+      [{t:'ldr',c},{t:'j',h:'a'+c,r:'+'},{t:'res',h1:'c'+(c+2),h2:'c'+(c+6),v:'10k'},{t:'j',h:'a'+(c+6),r:'-'},{t:'aw',pin:'A0',col:c+2,row:'b'}]);c+=8}
     else if(q.k==='pot'){add('Potansiyometre (üst yarı, bacaklar arası 1 delik boş)',[`Bacaklar: e${c}, e${c+2} (orta = wiper), e${c+4}`,`Kablo: a${c} → üst + ray`,`Arduino A0 → b${c+2}`,`Kablo: a${c+4} → üst − ray`],
       [{t:'pot',c},{t:'j',h:'a'+c,r:'+'},{t:'aw',pin:'A0',col:c+2,row:'b'},{t:'j',h:'a'+(c+4),r:'-'}]);c+=6}
     else if(q.k==='btn'){add('Buton (ortadaki boşluğun üstünde)',[`Bacaklar: e${c}, e${c+2}, f${c}, f${c+2}`,`Arduino D2 → b${c}`,`Kablo: j${c+2} → alt − ray (çapraz bacak = GND)`],
-      [{t:'btn',c},{t:'aw',pin:'D2',col:c,row:'b'},{t:'j',h:'j'+(c+2),r:'b-'}]);c+=4}
-    else if(q.k==='led'){add(`${q.l} LED (D${q.pin}, alt yarı)`,[`Arduino D${q.pin} → f${c}`,`LED uzun bacak (anot +) i${c}, kısa bacak (katot) i${c+1}`,`220 Ω direnç: j${c+1} → alt − ray`],
-      [{t:'aw',pin:'D'+q.pin,col:c,row:'f'},{t:'led',c,row:'i',pin:q.pin,col:q.c},{t:'res',h1:'j'+(c+1),rail:'b-',v:'220'}]);c+=3}
-    else if(q.k==='buz'){add('Aktif buzzer (D8, alt yarı)',[`Uzun bacak (+) g${c}, kısa bacak (−) g${c+3}`,`Arduino D8 → f${c}`,`Kablo: j${c+3} → alt − ray`],
-      [{t:'buz',c,row:'g'},{t:'aw',pin:'D8',col:c,row:'f'},{t:'j',h:'j'+(c+3),r:'b-'}]);c+=5}
+      [{t:'btn',c},{t:'aw',pin:'D2',col:c,row:'b'},{t:'j',h:'j'+(c+2),r:'b-'}]);c+=wide?5:4}
+    else if(q.k==='led'){
+      if(wide){add(`${q.l} LED (D${q.pin})`,[`Arduino D${q.pin} → b${c}`,`220 Ω direnç: d${c} – d${c+4}`,`LED uzun bacak (anot +) e${c+4}, kısa bacak (katot) e${c+5}`,`Kablo: a${c+5} → üst − ray`],
+        [{t:'aw',pin:'D'+q.pin,col:c,row:'b'},{t:'res',h1:'d'+c,h2:'d'+(c+4),v:'220'},{t:'led',c:c+4,row:'e',pin:q.pin,col:q.c},{t:'j',h:'a'+(c+5),r:'-'}]);c+=7}
+      else{add(`${q.l} LED (D${q.pin}, alt yarı)`,[`Arduino D${q.pin} → f${c}`,`LED uzun bacak (anot +) i${c}, kısa bacak (katot) i${c+1}`,`220 Ω direnç: j${c+1} → alt − ray`],
+        [{t:'aw',pin:'D'+q.pin,col:c,row:'f'},{t:'led',c,row:'i',pin:q.pin,col:q.c},{t:'res',h1:'j'+(c+1),rail:'b-',v:'220'}]);c+=3}}
+    else if(q.k==='buz'){
+      if(wide){add('Aktif buzzer (D8)',[`Uzun bacak (+) d${c}, kısa bacak (−) d${c+3}`,`Arduino D8 → b${c}`,`Kablo: a${c+3} → üst − ray`],
+        [{t:'buz',c,row:'d'},{t:'aw',pin:'D8',col:c,row:'b'},{t:'j',h:'a'+(c+3),r:'-'}]);c+=5}
+      else{add('Aktif buzzer (D8, alt yarı)',[`Uzun bacak (+) g${c}, kısa bacak (−) g${c+3}`,`Arduino D8 → f${c}`,`Kablo: j${c+3} → alt − ray`],
+        [{t:'buz',c,row:'g'},{t:'aw',pin:'D8',col:c,row:'f'},{t:'j',h:'j'+(c+3),r:'b-'}]);c+=5}}
     else if(q.k==='servo'){add('SG90 servo (alt yarı)',[`Servo kabloları: kahverengi j${c}, kırmızı j${c+1}, turuncu j${c+2}`,`Kablo: i${c} → alt − ray`,`Kablo: i${c+1} → alt + ray`,`Arduino D9 → h${c+2}`],
       [{t:'servo',c},{t:'j',h:'i'+c,r:'b-'},{t:'j',h:'i'+(c+1),r:'b+'},{t:'aw',pin:'D9',col:c+2,row:'h'}]);c+=4}
   });
-  if(c>29)throw new Error('30 sütuna sığmadı: '+p.t);
-  return {groups:G,N:30};
+  const N=wide?63:30,b1=wide?c:29;
+  if(b1+1>N)throw new Error(`${p.t}: ${N} sütuna sığmadı`);
+  G[0].lines.push(`Köprü: üst − ray → alt − ray (sütun ${b1})`,`Köprü: üst + ray → alt + ray (sütun ${b1+1})`);
+  G[0].items.push({t:'br',col:b1,a:'-',b:'b-',k:'#222'},{t:'br',col:b1+1,a:'+',b:'b+',k:'#d32f2f'});
+  return {groups:G,N,last:c};
 }
 function drawBB(p,L){
   const N=L.N,W=hx(N)+30;let holes='',nums='',out='';
@@ -777,7 +789,7 @@ function drawBB(p,L){
     else if(it.t==='btn'){const x1=hx(it.c),x2=hx(it.c+2);s+=`<g data-btn class="sb"><rect x="${x1-6}" y="${HY('e')-6}" width="${x2-x1+12}" height="${HY('f')-HY('e')+12}" rx="3" fill="#2b3132"/><circle data-cap cx="${(x1+x2)/2}" cy="201" r="9" fill="#e8730c"/>${[[x1,'e'],[x2,'e'],[x1,'f'],[x2,'f']].map(([xx,r])=>`<circle cx="${xx}" cy="${HY(r)}" r="2.4" fill="#c9ced0"/>`).join('')}</g>`}
     else if(it.t==='pot'){const x1=hx(it.c),x2=hx(it.c+4),m=(x1+x2)/2;s+=`<rect x="${x1-9}" y="${HY('e')+4}" width="${x2-x1+18}" height="44" rx="5" fill="#2f63c4"/><g data-knob style="transform-origin:${m}px ${HY('e')+26}px"><circle cx="${m}" cy="${HY('e')+26}" r="12" fill="#e9eef0"/><rect x="${m-1.5}" y="${HY('e')+15}" width="3" height="10" fill="#2f63c4"/></g>${[0,2,4].map(i=>`<circle cx="${hx(it.c+i)}" cy="${HY('e')}" r="2.6" fill="#c9ced0"/>`).join('')}`}
     else if(it.t==='ldr'){const x1=hx(it.c),x2=hx(it.c+2),m=(x1+x2)/2,y=HY('d');s+=`<circle data-sun cx="${m}" cy="203" r="26" fill="#ffd94a" filter="url(#bb2)" opacity=".3"/><line x1="${x1}" y1="${y}" x2="${m-4}" y2="200" stroke="#9aa5a6" stroke-width="2"/><line x1="${x2}" y1="${y}" x2="${m+4}" y2="200" stroke="#9aa5a6" stroke-width="2"/><circle cx="${x1}" cy="${y}" r="2.6" fill="#9aa5a6"/><circle cx="${x2}" cy="${y}" r="2.6" fill="#9aa5a6"/><circle cx="${m}" cy="203" r="10" fill="#d8a96f" stroke="#8a5a2b"/><path d="M${m-6},199h12v3.5h-12v3.5h12" fill="none" stroke="#9b2d1f" stroke-width="1.6"/>`}
-    else if(it.t==='buz'){const x1=hx(it.c),x2=hx(it.c+3),m=(x1+x2)/2,ly=HY(it.row||'d'),cy=HY('e')-6;s+=`<line x1="${x1}" y1="${ly}" x2="${x1}" y2="${cy+12}" stroke="#9aa5a6" stroke-width="2"/><line x1="${x2}" y1="${ly}" x2="${x2}" y2="${cy+12}" stroke="#9aa5a6" stroke-width="2"/><circle cx="${m}" cy="${cy}" r="21" fill="#1d2122"/><circle cx="${m}" cy="${cy}" r="5" fill="#3a4142"/><circle cx="${x1}" cy="${ly}" r="2.6" fill="#c9ced0"/><circle cx="${x2}" cy="${ly}" r="2.6" fill="#c9ced0"/><text x="${x1-7}" y="${ly+12}" class="pm">+</text><g data-waves opacity="0" stroke="#e8730c" stroke-width="2.5" fill="none"><path d="M${m+26},${cy-12}a16,16 0 0 1 0,24"/><path d="M${m+33},${cy-19}a26,26 0 0 1 0,38"/></g>`}
+    else if(it.t==='buz'){const x1=hx(it.c),x2=hx(it.c+3),m=(x1+x2)/2,ly=HY(it.row||'d'),cy=(it.row||'d')==='d'?HY('f')+10:HY('e')-6;s+=`<line x1="${x1}" y1="${ly}" x2="${x1}" y2="${cy+(cy>ly?-12:12)}" stroke="#9aa5a6" stroke-width="2"/><line x1="${x2}" y1="${ly}" x2="${x2}" y2="${cy+(cy>ly?-12:12)}" stroke="#9aa5a6" stroke-width="2"/><circle cx="${m}" cy="${cy}" r="21" fill="#1d2122"/><circle cx="${m}" cy="${cy}" r="5" fill="#3a4142"/><circle cx="${x1}" cy="${ly}" r="2.6" fill="#c9ced0"/><circle cx="${x2}" cy="${ly}" r="2.6" fill="#c9ced0"/><text x="${x1-7}" y="${ly+12}" class="pm">+</text><g data-waves opacity="0" stroke="#e8730c" stroke-width="2.5" fill="none"><path d="M${m+26},${cy-12}a16,16 0 0 1 0,24"/><path d="M${m+33},${cy-19}a26,26 0 0 1 0,38"/></g>`}
     else if(it.t==='servo'){const x=[0,1,2].map(i=>hx(it.c+i)),cols=['#7a4a2a','#d32f2f','#f08c1a'],sx=x[0]-12,sy=338;
       s+=x.map((xx,i)=>`<line x1="${xx}" y1="${HY('j')}" x2="${xx}" y2="${sy}" stroke="${cols[i]}" stroke-width="3"/><circle cx="${xx}" cy="${HY('j')}" r="3" fill="${cols[i]}"/>`).join('')+`<rect x="${sx}" y="${sy}" width="96" height="40" rx="5" fill="#2f63c4"/><text x="${sx+24}" y="${sy+25}" class="svl">SG90</text><g data-arm data-dir="bb" style="transform-origin:${sx+70}px ${sy+20}px;transition:transform .35s"><rect x="${sx+70}" y="${sy+16}" width="34" height="8" rx="4" fill="#f4f4f4" stroke="#999"/></g><circle cx="${sx+70}" cy="${sy+20}" r="6" fill="#f4f4f4" stroke="#999"/>`}
   });out+=`<g data-grp="${gi}">${s}</g>`});
@@ -787,10 +799,10 @@ function drawBB(p,L){
   <style>.hl{fill:#bdb8a8}.cn{font:9.5px "JetBrains Mono","DejaVu Sans Mono",monospace;fill:#6d6a5f;text-anchor:middle}.rn{font:700 13px sans-serif;text-anchor:middle}.wr{stroke-width:3.4;stroke-linecap:round}.pn{font:700 10px "JetBrains Mono","DejaVu Sans Mono",monospace;fill:#10201f;text-anchor:middle}.pm{font:700 11px sans-serif;fill:#d32f2f;text-anchor:middle}.svl{font:600 11px "IBM Plex Sans",sans-serif;fill:#fff;text-anchor:middle}.sb{cursor:pointer}svg.f [data-grp]{opacity:.15;transition:opacity .2s}svg.f [data-grp].on{opacity:1}</style>
   <rect width="100%" height="392" fill="var(--bg)"/>
   <rect x="6" y="6" width="${W+4}" height="40" rx="8" fill="#00838a"/>
-  <rect x="14" y="80" width="${W-8}" height="244" rx="10" fill="#f1efe8" stroke="#cfcab9"/><text x="16" y="342" style="font:12px 'IBM Plex Sans',sans-serif;fill:var(--mute)">Sarı etiketler = Arduino pinleri · 30 sütuna sığar</text><rect x="${hx(1)-6}" y="${(ROW.e+ROW.f)/2-4}" width="${hx(N)-hx(1)+12}" height="8" rx="3" fill="#dcd8cb"/>
+  <rect x="14" y="80" width="${W-8}" height="244" rx="10" fill="#f1efe8" stroke="#cfcab9"/><text x="16" y="342" style="font:12px 'IBM Plex Sans',sans-serif;fill:var(--mute)">Sarı etiketler = Arduino pinleri · ${N===30?'30 sütunluk (400 delik) breadboard':'60\'lık (830 delik, 63 sütun) breadboard'}</text><rect x="${hx(1)-6}" y="${(ROW.e+ROW.f)/2-4}" width="${hx(N)-hx(1)+12}" height="8" rx="3" fill="#dcd8cb"/>
   ${rails}${holes}${nums}${hdr}${out}</svg>`;
 }
-let view='bb',hiOn=null;
+let view='bb',hiOn=null,bbSize='30';try{bbSize=localStorage.getItem('bbSize')||'30'}catch(e){}
 function setView(v){view=v;qa('.vw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));qa('.v').forEach(d=>d.hidden=!d.classList.contains(v))}
 function hiGrp(i,btn){const svg=document.querySelector('.v.bb svg');if(!svg)return;const same=hiOn===i;hiOn=same?null:i;svg.classList.toggle('f',!same);svg.querySelectorAll('[data-grp]').forEach(g=>g.classList.toggle('on',g.dataset.grp===i));qa('.place button').forEach(b=>b.setAttribute('aria-pressed',!same&&b===btn));if(!same){setView('bb');svg.scrollIntoView({block:'nearest',behavior:'smooth'})}}
 
@@ -809,10 +821,11 @@ function log(s){const m=$('mon');m.insertAdjacentHTML('beforeend',esc(s)+'\n');m
 function load(){
   const h=location.hash.slice(1).toUpperCase();cur=P.find(p=>p.t===h)||P[0];
   document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.t===cur.t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  const L=layout(cur);hiOn=null;
-  $('fig').innerHTML=`<div class="vw" role="group" aria-label="Görünüm"><button type="button" data-v="bb">Breadboard (delik delik)</button><button type="button" data-v="sch">Şema</button></div><div class="v bb">${drawBB(cur,L)}</div><div class="v sch">${draw(cur)}</div>`;
+  const L=layout(cur,bbSize);hiOn=null;
+  $('fig').innerHTML=`<div class="vw" role="group" aria-label="Görünüm"><button type="button" data-v="bb">Breadboard (delik delik)</button><button type="button" data-v="sch">Şema</button><label class="bbs">Breadboard: <select id="bbs"><option value="30">30'luk (400 delik)</option><option value="63">60'lık (830 delik)</option></select></label></div><div class="v bb">${drawBB(cur,L)}</div><div class="v sch">${draw(cur)}</div>`;
   setView(view);
   qa('.vw button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
+  $('bbs').value=bbSize;$('bbs').addEventListener('change',e=>{bbSize=e.target.value;try{localStorage.setItem('bbSize',bbSize)}catch(err){}view='bb';load()});
   const ldr=cur.inp==='ldr';
   $('anName').textContent=ldr?'Işık seviyesi (LDR → A0)':'Potansiyometre (A0)';
   $('lo').textContent=ldr?'karanlık · 0':'sol · 0';$('hi').textContent=ldr?'1023 · aydınlık':'1023 · sağ';
@@ -822,7 +835,7 @@ function load(){
   $('doc').innerHTML=`<h2>${cur.t}. ${cur.tr} <span style="color:var(--mute);font-weight:400">(${cur.name})</span></h2><p class="goal">${esc(cur.goal)}</p>
   <h3>İstenen davranış</h3><ul>${cur.beh.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>
   <h3>Bağlantılar</h3><div class="scroll"><table><thead><tr><th>Parça</th><th>Bağlantı</th></tr></thead><tbody>${cur.parts.map(q=>{const c=q.k==='led'?[`${q.l} LED`,`D${q.pin} → 220 Ω → LED uzun bacak (anot); kısa bacak (katot) → GND.`]:conn[q.k];return `<tr><td>${esc(c[0])}</td><td>${esc(c[1])}</td></tr>`}).join('')}</tbody></table></div>
-  <h3>Breadboard yerleşimi</h3><p class="tip" style="margin-top:0">Bir adıma dokun: çizimde o parça vurgulanır. Yerleşim 1-30. sütunlara sığar: yarım (400 delik) ve tam (830 delik) breadboard'da aynı delikler. Harfler senin breadboard'unda ters sırada olabilir; önemli olan aynı sütun ve ortadaki boşluğun aynı tarafı. LED'in 220 Ω direnci katot (kısa bacak) tarafında: seri bağlı olduğu için kılavuzdaki anot tarafıyla aynı şey, daha az yer kaplar.</p>
+  <h3>Breadboard yerleşimi</h3><p class="tip" style="margin-top:0">Bir adıma dokun: çizimde o parça vurgulanır. ${bbSize==='30'?"30'luk yerleşim: girişler üst yarıda, çıkışlar alt yarıda. LED'in 220 Ω direnci katot (kısa bacak) tarafında; seri bağlı olduğu için kılavuzdaki anot tarafıyla aynı şey, daha az yer kaplar.":"60'lık yerleşim kılavuzla birebir: D pini → 220 Ω → LED uzun bacak."} Harfler senin breadboard'unda ters sırada olabilir; önemli olan aynı sütun ve ortadaki boşluğun aynı tarafı. Ray: o hizadaki en yakın delik.</p>
   <ol class="place">${L.groups.map((g,i)=>`<li><button type="button" data-grp="${i}"><b>${esc(g.name)}</b>${g.lines.map(x=>`<span>${esc(x)}</span>`).join('')}</button></li>`).join('')}</ol>
   <h3>Kod</h3>${cbox(cur.code,0)}<p class="tip">ID satırındaki numarayı ve değerleri sınav kartındakilerle değiştir.</p>
   <h3>Kontrol adımları</h3><ol class="steps">${cur.steps.map((s,i)=>`<li><input type="checkbox" id="s${i}" aria-label="Adım ${i+1}"><label for="s${i}"><b>${i+1}.</b> ${esc(s)}</label></li>`).join('')}</ol>
@@ -847,8 +860,10 @@ $('reset').addEventListener('click',reset);
 $('snd').addEventListener('change',()=>{if(!$('snd').checked&&osc){try{osc.stop()}catch(e){}osc=null}buzOn=false});
 $('doc').addEventListener('click',e=>{const gb=e.target.closest('.place button');if(gb){hiGrp(gb.dataset.grp,gb);return}const b=e.target.closest('.cp');if(!b)return;try{navigator.clipboard.writeText(snippets[+b.dataset.i]).then(()=>{b.textContent='Kopyalandı';setTimeout(()=>b.textContent='Kopyala',1400)},()=>{b.textContent='Kopyalanamadı'})}catch(err){b.textContent='Kopyalanamadı'}});
 window.addEventListener('hashchange',load);
+window.askProject=()=>cur&&cur.t;window.askBoard=()=>bbSize;
 load();requestAnimationFrame(frame);
 }
 </script>
+<script src="ask.js"></script>
 </body>
 </html>

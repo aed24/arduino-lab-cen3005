@@ -20,7 +20,11 @@ Buton basışlarını üç LED'de ikilik sayı olarak say; potla seçilen hedefe
 
 ## Breadboard yerleşimi (delik delik)
 
-Yerleşim 1-30. sütunlara sığar: yarım (400 delik, 30 sütun) ve tam (830 delik) breadboard'da aynı delikler. Satır harfleri breadboard'unda ters sırada olabilir; önemli olan aynı sütun ve ortadaki boşluğun aynı tarafı. Ray: aynı hizadaki en yakın delik. LED'in 220 Ω direnci katot tarafında: seri bağlı olduğu için kılavuzdaki anot tarafıyla aynı şey.
+Satır harfleri breadboard'unda ters sırada olabilir; önemli olan aynı sütun ve ortadaki boşluğun aynı tarafı. Üst rayda + kenarda, − içte. Ray: aynı hizadaki en yakın delik.
+
+### 30'luk breadboard (400 delik)
+
+Girişler üst yarıda, çıkışlar alt yarıda. LED'in 220 Ω direnci katot tarafında: seri bağlı olduğu için kılavuzdaki anot tarafıyla aynı şey.
 
 **Güç ve ray köprüleri**
 
@@ -59,6 +63,51 @@ Yerleşim 1-30. sütunlara sığar: yarım (400 delik, 30 sütun) ve tam (830 de
 - [ ] Arduino D7 → f21
 - [ ] LED uzun bacak (anot +) i21, kısa bacak (katot) i22
 - [ ] 220 Ω direnç: j22 → alt − ray
+
+### 60'lık breadboard (830 delik)
+
+Kılavuzla birebir: D pini → 220 Ω → LED uzun bacak.
+
+**Güç ve ray köprüleri**
+
+- [ ] Arduino 5V → üst + ray (sütun 1)
+- [ ] Arduino GND → üst − ray (sütun 3)
+- [ ] Köprü: üst − ray → alt − ray (sütun 37)
+- [ ] Köprü: üst + ray → alt + ray (sütun 38)
+
+**Potansiyometre (üst yarı, bacaklar arası 1 delik boş)**
+
+- [ ] Bacaklar: e5, e7 (orta = wiper), e9
+- [ ] Kablo: a5 → üst + ray
+- [ ] Arduino A0 → b7
+- [ ] Kablo: a9 → üst − ray
+
+**Buton (ortadaki boşluğun üstünde)**
+
+- [ ] Bacaklar: e11, e13, f11, f13
+- [ ] Arduino D2 → b11
+- [ ] Kablo: j13 → alt − ray (çapraz bacak = GND)
+
+**Bit 0 LED (D5)**
+
+- [ ] Arduino D5 → b16
+- [ ] 220 Ω direnç: d16 – d20
+- [ ] LED uzun bacak (anot +) e20, kısa bacak (katot) e21
+- [ ] Kablo: a21 → üst − ray
+
+**Bit 1 LED (D6)**
+
+- [ ] Arduino D6 → b23
+- [ ] 220 Ω direnç: d23 – d27
+- [ ] LED uzun bacak (anot +) e27, kısa bacak (katot) e28
+- [ ] Kablo: a28 → üst − ray
+
+**Bit 2 LED (D7)**
+
+- [ ] Arduino D7 → b30
+- [ ] 220 Ω direnç: d30 – d34
+- [ ] LED uzun bacak (anot +) e34, kısa bacak (katot) e35
+- [ ] Kablo: a35 → üst − ray
 
 ## Kod
 

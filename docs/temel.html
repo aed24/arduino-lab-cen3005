@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temel Arduino Kodları</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a pocket reference card for the exam, calm and exact
+   IDEA: the lab manual's cheat sheet: one rule, one snippet
+   PICTURE: the code blocks themselves, dark on the white bench
+   COLOUR and TYPE: same as the project page: Arduino teal, orange accent; IBM Plex Sans + JetBrains Mono
+   LAYOUT: site bar, teal header, section links, two-column grid of cards (one column on phones) */
+:root{color-scheme:light dark;--bg:light-dark(#f5f8f8,#0e1617);--ink:light-dark(#10201f,#e4eded);--mute:light-dark(#4d605f,#9fb2b2);--teal:light-dark(#00838a,#36bfc4);--tealf:light-dark(#00797f,#0b4a4d);--acc:light-dark(#d8650a,#ff9a45);--card:light-dark(#fff,#162122);--line:light-dark(#d6e1e1,#2a393a);--code:light-dark(#0f1b1c,#0a1112)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>.site{background:#00585c;color:#fff}.site .in{max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:8px max(4vw,16px)}.site b{font-size:17px;margin-right:auto}.site a{color:#fff;text-decoration:none;font-weight:600;font-size:15px;min-height:40px;display:flex;align-items:center;padding:0 6px;border-bottom:2px solid transparent}.site a[aria-current=page]{border-bottom-color:#ffd166}.site a[hidden]{display:none}
+header{background:var(--tealf);color:#fff}header .in{max-width:1320px;margin:0 auto}header h1{font-size:clamp(28px,4vw,44px)}header p{margin:8px 0 16px;max-width:70ch;color:#d6f1f2}
+.jump{display:flex;flex-wrap:wrap;gap:6px}.jump a{flex:none;color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);min-height:40px;display:flex;align-items:center}</style>
+<nav class="site" aria-label="Site"><div class="in"><b>Arduino Lab</b><a href="index.html">Projeler</a><a href="temel.html" aria-current="page">Temel kodlar</a><a id="pdfLink" href="Arduino-Lab-Calisma-Kitapcigi.pdf" hidden>Kitapçık (PDF)</a></div></nav>
+<header class="band"><div class="in">
+<h1>Temel Arduino kodları</h1>
+<p>Sınavda değiştirmen istenecek her şeyin yapı taşları: her kart bir kural ve onu gösteren kısa bir kod. Pinler kılavuzdaki varsayılanlar (buton D2, LED D5-D7, buzzer D8, servo D9, analog A0).</p>
+<nav class="jump" id="jump" aria-label="Bölümler"></nav>
+</div></header>
+
+<style>
+.wrap{max-width:1320px;margin:0 auto}
+.ref{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:15px}
+.ref th,.ref td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}.ref th{font-size:14px;color:var(--mute)}
+.ref td:first-child{font-family:"JetBrains Mono",monospace;font-size:14px;white-space:nowrap}
+h2{font-size:clamp(24px,2.6vw,32px);margin:6px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card h3{font-size:19px}.card p{margin:0;color:var(--mute);font-size:15.5px}.card p b{color:var(--ink)}
+.cbox{position:relative;margin-top:auto}
+.cbox pre{margin:0;background:var(--code);color:#d7e4e4;border-radius:10px;padding:14px;font:13.5px/1.6 "JetBrains Mono",monospace}
+.cp{position:absolute;top:8px;right:8px;min-height:34px;padding:0 12px;border-radius:8px;border:1px solid #3a4c4d;background:#1d2a2b;color:#e4eded;font-size:13px;cursor:pointer}
+.k{color:#ff9a45}.f{color:#5fd3d8}.n{color:#c7a3ff}.s{color:#a6e3a1}.c{color:#7d9696;font-style:italic}.m{color:#ffd166}
+.oops{display:grid;gap:10px;padding:0;list-style:none}.oops li{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:10px 14px}
+.oops b{display:block}
+.tip{font-size:14px;color:var(--mute)}
+@media(max-width:600px){.ref{font-size:13px}.ref td:first-child{white-space:normal}}
+</style>
+<main class="band"><div class="wrap">
+<section id="ozet"><h2>Bir bakışta</h2><div class="scroll"><table class="ref"><thead><tr><th>Komut</th><th>Ne yapar</th><th>Not</th></tr></thead><tbody id="refBody"></tbody></table></div></section>
+<div id="sections"></div>
+<section id="hatalar" style="margin-top:34px"><h2>Sık yapılan hatalar</h2><ul class="oops" id="oops"></ul></section>
+<section class="ask" id="ask" hidden aria-label="Asistana sor"></section>
+</div></main>
+
+<style>footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}footer .in{max-width:1320px;margin:0 auto}</style>
+<footer class="band"><div class="in">Arduino Uno (ATmega328P): dijital pinler D0-D13, analog girişler A0-A5 (10 bit, 0-1023), PWM pinleri 3, 5, 6, 9, 10, 11. Serial Monitor hızı kodla aynı olmalı (bu derste 9600).</div></footer>
+
+<script>
+{
+const REF=[
+['pinMode(pin, OUTPUT)','Pini çıkış yapar (LED, buzzer).','setup() içinde, her çıkış için.'],
+['pinMode(pin, INPUT_PULLUP)','Dahili direnci açar; buton pin ile GND arasına.','Bırakılınca HIGH, basılıyken LOW.'],
+['digitalWrite(pin, HIGH/LOW)','Çıkışı 5 V / 0 V yapar.','1/0 veya true/false da olur.'],
+['digitalRead(pin)','HIGH ya da LOW döner.','Pull-up ile basılı = LOW.'],
+['analogRead(A0)','0-1023 arası sayı (0-5 V).','Pot, LDR.'],
+['analogWrite(pin, 0-255)','PWM: ortalama gerilim, LED parlaklığı.','Sadece 3, 5, 6, 9, 10, 11.'],
+['map(x, a, b, c, d)','x\'i a-b aralığından c-d aralığına taşır.','Tam sayı döner, sınırlamaz.'],
+['constrain(x, lo, hi)','x\'i lo-hi arasında tutar.','map ile birlikte kullanılır.'],
+['delay(ms)','Programı bekletir.','Beklerken buton okunmaz.'],
+['millis()','Açılıştan beri geçen ms.','unsigned long ile sakla.'],
+['Serial.begin(9600)','Seri haberleşmeyi açar.','setup() içinde bir kez.'],
+['Serial.print / println','Serial Monitor\'a yazar.','println satır sonu ekler.'],
+['servo.attach(9); servo.write(90)','Servoyu pine bağlar, açıyı ayarlar.','#include <Servo.h>, 0-180°.'],
+['tone(pin, Hz, ms) / noTone(pin)','Pasif buzzer\'da ses üretir.','Aktif buzzer için HIGH/LOW yeter.']
+];
+const S=[
+{id:'iskelet',t:'Program iskeleti',d:'<b>setup()</b> açılışta bir kez, <b>loop()</b> sonsuza kadar tekrar çalışır. Pin numaralarını en üstte değişkende tut: sınavda pin değişince tek satırı değiştirirsin.',c:`int ledPin = 5;          // pinler en üstte
+
+void setup() {
+  pinMode(ledPin, OUTPUT);
+  Serial.begin(9600);
+  Serial.println("ID 23091390000 P1 T=400");  // ID satırı
+}
+
+void loop() {
+  // sürekli tekrar eden kod
+}`},
+{id:'blink',t:'LED yak / söndür (blink)',d:'En basit çıkış. Uzun bacak (anot) 220 Ω üzerinden pine, kısa bacak GND\'ye.',c:`void loop() {
+  digitalWrite(ledPin, HIGH);
+  delay(500);
+  digitalWrite(ledPin, LOW);
+  delay(500);
+}`},
+{id:'buton',t:'Buton okumak (INPUT_PULLUP)',d:'Harici direnç gerekmez. Mantık <b>ters</b>: basılıyken LOW.',c:`int buttonPin = 2;
+
+void setup() {
+  pinMode(buttonPin, INPUT_PULLUP);
+  pinMode(ledPin, OUTPUT);
+}
+
+void loop() {
+  if (digitalRead(buttonPin) == LOW) {   // basılı
+    digitalWrite(ledPin, HIGH);
+  } else {
+    digitalWrite(ledPin, LOW);
+  }
+}`},
+{id:'toggle',t:'Toggle: her basışta aç / kapa',d:'Kılavuzun kalıbı. <b>delay(300)</b> tek basışın birden çok sayılmasını (kontak sıçraması) önler.',c:`int state = 0;               // 0 = kapalı, 1 = açık
+
+void loop() {
+  if (digitalRead(buttonPin) == LOW) {
+    if (state == 0) {
+      state = 1;
+    } else {
+      state = 0;
+    }
+    delay(300);
+  }
+  digitalWrite(ledPin, state);
+}`},
+{id:'kenar',t:'Basılma anını yakalamak (kenar algılama)',d:'Buton basılı tutulsa da <b>bir kez</b> sayar; delay\'siz, daha temiz yöntem. Bir önceki durumu sakla, HIGH→LOW geçişine bak.',c:`int lastState = HIGH;
+int count = 0;
+
+void loop() {
+  int now = digitalRead(buttonPin);
+  if (lastState == HIGH && now == LOW) {   // yeni basıldı
+    count = count + 1;
+    delay(30);                             // kısa debounce
+  }
+  lastState = now;
+}`},
+{id:'uzun',t:'Uzun basış / kısa basış',d:'Basış anını kaydet, bırakılana kadar bekle, süreyi ölç.',c:`if (digitalRead(buttonPin) == LOW) {
+  unsigned long t0 = millis();
+  while (digitalRead(buttonPin) == LOW) { }   // bırakılmasını bekle
+  delay(50);
+  if (millis() - t0 > 1000) {
+    // uzun basış (1 s'den fazla)
+  } else {
+    // kısa basış
+  }
+}`},
+{id:'analog',t:'Analog okumak ve yazdırmak',d:'analogRead 0-1023 döner. Voltaja çevirmek için <b>5.0</b> ile (ondalıklı) çarp.',c:`int value = analogRead(A0);          // 0..1023
+float volt = value * 5.0 / 1023.0;   // 0..5 V
+Serial.print("A0: ");
+Serial.print(value);
+Serial.print("  V: ");
+Serial.println(volt);
+delay(200);`},
+{id:'esik',t:'Eşik karşılaştırma (LDR, pot)',d:'LDR + 10 kΩ bölücüde ışık arttıkça okuma <b>artar</b>. Karanlık = eşiğin altı.',c:`int T = 400;
+int light = analogRead(A0);
+if (light < T) {          // karanlık
+  digitalWrite(ledPin, HIGH);
+} else {
+  digitalWrite(ledPin, LOW);
+}
+// aydınlıkta yansın istersen: light > T`},
+{id:'map',t:'map ve constrain',d:'Aralık dönüştürme. <b>Tam sayı</b> döner ve sınır dışına taşabilir; gerekirse constrain ekle. Eşit adımlar için üst sınırı 1 fazla ver.',c:`int redTime = map(analogRead(A0), 0, 1023, 2000, 6000);   // 2-6 s
+int angle   = map(analogRead(A0), 0, 1023, 0, 180);       // servo açısı
+int bpm     = map(analogRead(A0), 0, 1023, 60, 180);
+
+int target = map(analogRead(A0), 0, 1024, 1, 8);   // 1..7 eşit parçalar
+angle = constrain(angle, 0, 180);
+int rev = map(light, 0, 1023, 180, 0);             // ters ölçek`},
+{id:'pwm',t:'PWM: parlaklık (analogWrite)',d:'0 = kapalı, 255 = tam. Sadece <b>~</b> işaretli pinler: 3, 5, 6, 9, 10, 11. (Servo kütüphanesi kullanılırken 9 ve 10\'da PWM çalışmaz.)',c:`int b = map(analogRead(A0), 0, 1023, 0, 255);
+analogWrite(5, b);           // potla LED parlaklığı
+
+for (int i = 0; i <= 255; i++) {   // yavaşça yan
+  analogWrite(5, i);
+  delay(5);
+}`},
+{id:'millis',t:'millis ile bekletmeden zamanlama',d:'delay programı durdurur, buton kaçar. millis ile "zamanı geldi mi?" diye bak; loop dönmeye devam eder.',c:`unsigned long last = 0;
+int interval = 500;
+int ledState = 0;
+
+void loop() {
+  if (millis() - last >= interval) {
+    last = millis();
+    ledState = 1 - ledState;          // 0 <-> 1
+    digitalWrite(ledPin, ledState);
+  }
+  // buton burada her an okunabilir
+}`},
+{id:'periyot',t:'Her N ms\'de bir yazdırmak',d:'Serial Monitor\'u boğmadan değer izlemek için.',c:`unsigned long lastPrint = 0;
+
+void loop() {
+  int v = analogRead(A0);
+  if (millis() - lastPrint >= 500) {
+    lastPrint = millis();
+    Serial.println(v);
+  }
+}`},
+{id:'for',t:'for döngüsü: N kez yanıp sön',d:'Tekrarlı işler için. Sayaç değişkeni döngünün içinde tanımlanır.',c:`void blinkAll(int times) {
+  for (int i = 0; i < times; i++) {
+    digitalWrite(5, HIGH);
+    digitalWrite(6, HIGH);
+    delay(200);
+    digitalWrite(5, LOW);
+    digitalWrite(6, LOW);
+    delay(200);
+  }
+}
+// kullanım: blinkAll(3);`},
+{id:'dizi',t:'Diziler: LED pinleri, ortalama',d:'Aynı işi birden çok pine yaptırmak ya da son N okumayı saklamak için.',c:`int leds[3] = {5, 6, 7};
+
+void setup() {
+  for (int i = 0; i < 3; i++) pinMode(leds[i], OUTPUT);
+}
+
+// son 8 okumanın ortalaması
+int r[8]; int idx = 0; long total = 0;
+int smooth() {
+  total = total - r[idx];
+  r[idx] = analogRead(A0);
+  total = total + r[idx];
+  idx = (idx + 1) % 8;
+  return total / 8;
+}`},
+{id:'bit',t:'İkilik gösterim (bit işlemleri)',d:'<b>&amp; 1</b> en sağ biti, <b>&gt;&gt; n</b> sağa kaydırmayı verir. 5 = 101 → D7 ve D5 yanar.',c:`void showCount(int count) {
+  digitalWrite(5, count & 1);          // bit 0
+  digitalWrite(6, (count >> 1) & 1);   // bit 1
+  digitalWrite(7, (count >> 2) & 1);   // bit 2
+}`},
+{id:'servo',t:'Servo',d:'Kütüphane gerekir. Kahverengi GND, kırmızı 5V, turuncu sinyal. Hareket için zaman tanı.',c:`#include <Servo.h>
+Servo s;
+
+void setup() {
+  s.attach(9);
+  s.write(0);
+}
+
+void loop() {
+  for (int a = 0; a <= 90; a++) {   // yavaşça 0 -> 90
+    s.write(a);
+    delay(15);
+  }
+  delay(1000);
+  s.write(0);                      // hızlıca geri
+  delay(1000);
+}`},
+{id:'buzzer',t:'Buzzer: aktif ve pasif',d:'<b>Aktif</b> buzzer (kitteki) HIGH verince kendi öter. <b>Pasif</b> buzzer\'da tone ile frekans verilir.',c:`// aktif buzzer: 100 ms bip
+digitalWrite(8, HIGH);
+delay(100);
+digitalWrite(8, LOW);
+
+// pasif buzzer: 1000 Hz, 200 ms
+tone(8, 1000, 200);`},
+{id:'durum',t:'Durum makinesi (switch)',d:'Trafik ışığı gibi aşamalı işler için. Her aşama bir sayı, millis ile geçiş.',c:`int phase = 0;              // 0 yeşil, 1 sarı, 2 kırmızı
+unsigned long since = 0;
+
+void loop() {
+  switch (phase) {
+    case 1:
+      if (millis() - since >= 2000) { phase = 2; since = millis(); }
+      break;
+    case 2:
+      if (millis() - since >= 4000) { phase = 0; }
+      break;
+  }
+  digitalWrite(7, phase == 0);
+  digitalWrite(6, phase == 1);
+  digitalWrite(5, phase == 2);
+}`}
+];
+const OOPS=[
+['= yerine ==','if (state = 1) her zaman doğru olur ve state\'i değiştirir. Karşılaştırma için ==.'],
+['pinMode unutmak','OUTPUT yapılmayan pinde LED sönük ya da çok soluk yanar.'],
+['Pull-up mantığını ters kurmak','INPUT_PULLUP ile basılı = LOW. HIGH\'a bakarsan her şey ters çalışır.'],
+['Buton GND yerine 5V\'a','INPUT_PULLUP\'ta buton pin ile GND arasına bağlanır; 5V\'a bağlarsan hiç LOW okunmaz.'],
+['Uzun delay ile buton okumak','delay sırasında basış kaçar; ya butonu kısa basılı tut ya da millis kullan.'],
+['map\'in tam sayı olması','map(…, 0, 1023, 1, 7) 7\'yi sadece en uçta verir; eşit adım için 0, 1024, 1, 8.'],
+['int ile millis','millis() unsigned long döner; int\'te 32 saniyede taşar.'],
+['LED dirençsiz','220 Ω olmadan LED ya da pin zarar görebilir.'],
+['Breadboard\'da aynı sütuna iki bacak','LED\'in iki bacağı aynı sütunda olursa kısa devre: LED hiç yanmaz.'],
+['Ray köprüsü','Bazı breadboard\'larda alt ve üst raylar, hatta bir rayın iki yarısı birbirine bağlı değildir; kabloyla köprüle.'],
+['Serial hızı','Kodda 9600, Serial Monitor\'da başka hız seçiliyse anlamsız karakterler görünür.'],
+['Kablo değiştirirken USB takılı','Önce USB\'yi çıkar, sonra kabloyu değiştir.']
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const RE=/(#include\s*<\w+\.h>)|(\/\/.*$)|("(?:[^"\\]|\\.)*")|\b(int|void|unsigned|long|float|if|else|for|while|return|switch|case|break)\b|\b(pinMode|digitalWrite|digitalRead|analogRead|analogWrite|delay|millis|map|constrain|abs|tone|noTone|Serial|begin|println|print|attach|write|Servo)\b|\b(HIGH|LOW|INPUT_PULLUP|OUTPUT|A0)\b|\b(\d+\.\d+|\d+)\b/gm;
+function hl(src){let o='',last=0;for(const m of src.matchAll(RE)){o+=esc(src.slice(last,m.index));const cls=m[1]?'m':m[2]?'c':m[3]?'s':m[4]?'k':m[5]?'f':m[6]?'m':'n';o+=`<span class="${cls}">${esc(m[0])}</span>`;last=m.index+m[0].length}return o+esc(src.slice(last))}
+document.getElementById('refBody').innerHTML=REF.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+document.getElementById('sections').innerHTML=`<h2 style="margin-top:34px">Kalıplar</h2><div class="grid">${S.map((x,i)=>`<article class="card" id="${x.id}"><h3>${esc(x.t)}</h3><p>${x.d}</p><div class="cbox"><button class="cp" type="button" data-i="${i}">Kopyala</button><pre><code>${hl(x.c)}</code></pre></div></article>`).join('')}</div>`;
+document.getElementById('oops').innerHTML=OOPS.map(o=>`<li><b>${esc(o[0])}</b>${esc(o[1])}</li>`).join('');
+document.getElementById('jump').innerHTML=[['ozet','Bir bakışta'],...S.map(x=>[x.id,x.t.split(':')[0].split('(')[0].trim()]),['hatalar','Sık hatalar']].map(([id,t])=>`<a href="#${id}">${esc(t)}</a>`).join('');
+document.getElementById('sections').addEventListener('click',e=>{const b=e.target.closest('.cp');if(!b)return;try{navigator.clipboard.writeText(S[+b.dataset.i].c).then(()=>{b.textContent='Kopyalandı';setTimeout(()=>b.textContent='Kopyala',1400)},()=>{b.textContent='Kopyalanamadı'})}catch(err){b.textContent='Kopyalanamadı'}});
+window.askProject=()=>null;
+}
+</script>
+<script src="ask.js"></script>
+</body>
+</html>
